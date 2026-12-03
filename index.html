@@ -1,0 +1,2814 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Institute Management System</title>
+<link id="appFavicon" rel="icon" type="image/png" href="https://mhbsvgqmwcsttqkzdmjc.supabase.co/storage/v1/object/public/Developer%20Info/My%20Logo.png">
+
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://mhbsvgqmwcsttqkzdmjc.supabase.co">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --theme-primary: #10b981;
+  --theme-dark: #047857;
+  --theme-teal: #0d9488;
+  --theme-light: #ecfdf5;
+  --theme-accent: #34d399;
+  --theme-hover: #059669;
+  --theme-bg-start: #f0fdf4;
+  --theme-bg-end: #dcfce7;
+  --theme-loader-bg: rgba(4, 120, 87, 0.92);
+  --surface: #ffffff;
+  --surface-shadow-dark: #cfdfd6;
+  --surface-shadow-light: #ffffff;
+  --text-dark: #1f2937;
+
+  --sidebar-width: 245px;
+  --sidebar-collapsed-width: 62px;
+  --header-height: 66px;
+  --footer-height: 36px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  min-height: 100%;
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, var(--theme-bg-start) 0%, var(--theme-bg-end) 100%);
+  color: var(--text-dark);
+}
+
+body.app-mode {
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================================================
+   UNIFIED MODALS & SWEETALERT
+   ========================================================= */
+.modal-backdrop,
+.modal-backdrop.show {
+  background-color: transparent !important;
+  opacity: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.modal-content {
+  border: 1.5px solid rgba(16, 185, 129, 0.28) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 22px 60px rgba(4, 120, 87, 0.28), 0 8px 20px rgba(0,0,0,0.14) !important;
+  overflow: hidden;
+}
+.swal2-container,
+.swal2-container.swal2-backdrop-show {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.swal2-popup {
+  border-radius: 18px !important;
+  box-shadow: 0 20px 55px rgba(4, 120, 87, 0.28), 0 0 0 1.5px rgba(16, 185, 129, 0.3) !important;
+}
+.swal2-confirm {
+  background-color: var(--theme-dark) !important;
+}
+
+/* =========================================================
+   UNIFIED ORBIT LOADER
+   ========================================================= */
+#page-loader {
+  display: none;
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 999999;
+  pointer-events: none;
+  background: var(--theme-loader-bg);
+  backdrop-filter: blur(8px);
+  padding: 35px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px rgba(16,185,129,0.15), 0 0 0 20px rgba(16,185,129,0.08), 0 20px 50px rgba(4,120,87,0.5);
+  animation: loaderPulse 1.8s ease-in-out infinite;
+}
+
+.loader-wrapper { position: relative; }
+
+.loader-orbit {
+  width: 120px; height: 120px;
+  border-radius: 100%;
+  border: 5px solid transparent;
+  border-top-color: #ffffff;
+  border-bottom-color: #ffffff;
+  animation: spin-orbit 1.4s linear infinite;
+  position: relative;
+}
+
+.loader-orbit::before {
+  content: "";
+  position: absolute;
+  top: 10px; left: 10px; right: 10px; bottom: 10px;
+  border-radius: 50%;
+  border: 5px solid transparent;
+  border-left-color: var(--theme-accent);
+  border-right-color: var(--theme-accent);
+  animation: spin-orbit-reverse 0.7s linear infinite;
+}
+
+.loader-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-align: center;
+  width: 90px;
+}
+
+@keyframes spin-orbit { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes spin-orbit-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+@keyframes loaderPulse {
+  0%, 100% { box-shadow: 0 0 0 10px rgba(16,185,129,0.15), 0 0 0 20px rgba(16,185,129,0.08), 0 20px 50px rgba(4,120,87,0.5); }
+  50% { box-shadow: 0 0 0 15px rgba(16,185,129,0.2), 0 0 0 30px rgba(16,185,129,0.05), 0 20px 55px rgba(4,120,87,0.6); }
+}
+
+/* =========================================================
+   LOGIN VIEW STYLES
+   ========================================================= */
+#login-view {
+  width: 100%;
+  min-height: 100vh;
+}
+.login-wrapper { display: flex; min-height: 100vh; }
+
+.brand-section {
+  background: linear-gradient(125deg, var(--theme-primary), var(--theme-dark), var(--theme-teal));
+  color: white;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+.brand-section::before {
+  content: ''; position: absolute; width: 450px; height: 450px;
+  background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 65%);
+  border-radius: 50%;
+  bottom: -140px; left: -120px;
+}
+.brand-section::after {
+  content: ''; position: absolute; width: 520px; height: 520px;
+  background: radial-gradient(circle, rgba(255,255,255,0.1), transparent 65%);
+  border-radius: 50%;
+  top: -120px; right: -150px;
+}
+
+.brand-logo {
+  width: 120px; height: 120px; object-fit: contain; background: white;
+  padding: 10px; border-radius: 20px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+  margin-bottom: 18px; display: none;
+  border: 3px solid rgba(255,255,255,0.65);
+  z-index: 1;
+}
+.brand-title { font-size: 1.85rem; font-weight: 800; text-transform: uppercase; text-align: center; letter-spacing: 0.8px; display: none; text-shadow: 0 2px 6px rgba(0,0,0,0.2); z-index: 1; }
+.brand-subtitle { font-size: 0.95rem; opacity: 0.9; margin-top: 6px; text-align: center; font-weight: 600; z-index: 1; }
+
+.ik-brand-badge {
+  margin-top: 28px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  backdrop-filter: blur(10px);
+  padding: 10px 18px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+.ik-brand-badge img {
+  height: 38px; width: auto; background: #fff; border-radius: 8px; padding: 3px 7px;
+}
+
+.form-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 35px 25px;
+  background: linear-gradient(135deg, var(--theme-bg-start) 0%, var(--theme-bg-end) 100%);
+  position: relative;
+}
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 28px 26px;
+  box-shadow: 10px 10px 26px var(--surface-shadow-dark), -10px -10px 26px var(--surface-shadow-light);
+}
+
+.login-avatar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--theme-bg-start), #ffffff);
+  border: 1px solid var(--theme-primary);
+  box-shadow: inset 2px 2px 6px rgba(207,223,214,0.45), inset -2px -2px 6px #ffffff;
+}
+.login-avatar-circle {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 3px solid var(--theme-primary);
+  background: var(--theme-bg-end);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
+}
+.login-avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.login-avatar-circle i { font-size: 26px; color: var(--theme-dark); }
+.login-card h2 { font-weight: 800; color: var(--theme-dark); margin: 0; font-size: 1.35rem; }
+.login-card p { color: #4b5563; margin: 2px 0 0 0; font-size: 0.82rem; font-weight: 600; }
+
+#login-view .input-group {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: inset 3px 3px 7px var(--surface-shadow-dark), inset -3px -3px 7px var(--surface-shadow-light);
+  border: 1px solid #cbd5e1;
+  padding: 2px;
+}
+
+#login-view .input-group-text {
+  background-color: transparent !important;
+  color: var(--theme-dark);
+  border: none;
+  font-weight: bold;
+  min-width: 38px;
+  justify-content: center;
+}
+
+#login-view .form-control {
+  font-size: 13.5px;
+  border: none;
+  background-color: transparent;
+  font-weight: 600;
+  color: var(--text-dark);
+  padding: 10px 8px;
+}
+#login-view .form-control:focus { box-shadow: none; background-color: transparent; }
+
+.fake-password-mask { -webkit-text-security: disc; }
+
+.btn-login {
+  background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark));
+  border: none;
+  color: white;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 12px;
+  width: 100%;
+  transition: all 0.2s;
+  margin-top: 16px;
+  box-shadow: 4px 4px 14px var(--surface-shadow-dark), -4px -4px 14px var(--surface-shadow-light);
+}
+.btn-login:hover {
+  opacity: 0.96;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(4, 120, 87, 0.3);
+}
+
+.forgot-pass { text-align: center; margin-top: 18px; }
+.forgot-pass a { color: var(--theme-dark); text-decoration: none; font-weight: 700; font-size: 12.5px; }
+.forgot-pass a:hover { text-decoration: underline; }
+
+.mobile-contact { display: none; background: var(--theme-dark); color: white; text-align: center; padding: 8px; font-size: 0.85rem; }
+.mobile-contact a { color: #fef08a; text-decoration: none; font-weight: bold; }
+
+@media (max-width: 768px) {
+  .login-wrapper { flex-direction: column; }
+  .brand-section { padding: 28px 20px; flex: none; min-height: 210px; }
+  .brand-logo { width: 80px; height: 80px; margin-bottom: 10px; }
+  .brand-title { font-size: 1.35rem; }
+  .form-section { padding: 24px 16px; }
+  .mobile-contact { display: block; }
+}
+
+/* =========================================================
+   MAIN APP SHELL STYLES
+   ========================================================= */
+#app-view {
+  display: none;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.main-header {
+  height: var(--header-height);
+  background: linear-gradient(120deg, var(--theme-primary), var(--theme-dark), var(--theme-teal));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 18px;
+  z-index: 1050;
+  box-shadow: 0 6px 22px rgba(4, 120, 87, 0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  transition: background 0.3s ease;
+}
+
+.logo-area { display: flex; align-items: center; }
+
+.ik-header-logo {
+  height: 44px;
+  width: 108px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255,255,255,0.7);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  margin-right: 12px;
+  background: white;
+  padding: 3px;
+  object-fit: contain;
+}
+
+.header-partition {
+  height: 36px;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.5), transparent);
+  margin-right: 12px;
+}
+
+.logo-img {
+  height: 44px;
+  width: 44px;
+  margin-right: 12px;
+  border-radius: 10px;
+  background: white;
+  padding: 3px;
+  object-fit: contain;
+  border: 2px solid rgba(255,255,255,0.8);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  display: block !important;
+}
+
+.school-info-box { display: flex; flex-direction: column; justify-content: center; }
+.school-name { font-weight: 800; font-size: 1.12rem; text-transform: uppercase; line-height: 1.15; margin-bottom: 2px; letter-spacing: 0.4px; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+.school-address { font-size: 0.76rem; font-weight: 500; opacity: 0.92; }
+
+.header-icons { display: flex; align-items: center; gap: 8px; margin-right: 12px; }
+
+.header-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.24), rgba(255,255,255,0.1));
+  border: 1px solid rgba(255,255,255,0.32);
+  color: #ffffff;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.header-btn:hover {
+  background: rgba(255, 255, 255, 0.34);
+  border-color: #ffffff;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+}
+
+.header-btn[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  background: var(--theme-dark);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.24);
+  border: 1px solid rgba(255,255,255,0.25);
+  z-index: 99999;
+}
+
+.header-btn[data-tooltip]::before {
+  content: '';
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom-color: var(--theme-dark);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+  z-index: 99999;
+}
+
+.header-btn[data-tooltip]:hover::after,
+.header-btn[data-tooltip]:hover::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.badge-notif {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 0.64rem;
+  min-width: 18px;
+  height: 18px;
+  line-height: 15px;
+  text-align: center;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-weight: 800;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+  display: none;
+}
+
+.session-badge {
+  background: rgba(255,255,255,0.16);
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-right: 12px;
+  border: 1px solid rgba(255,255,255,0.28);
+  letter-spacing: 0.3px;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  transition: 0.2s;
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+}
+.user-profile:hover { background: rgba(255,255,255,0.26); }
+.user-img { width: 34px; height: 34px; border-radius: 50%; margin-right: 8px; border: 2px solid #ffffff; object-fit: cover; background: #fff; }
+
+.theme-dropdown {
+  display: none; position: absolute; top: 56px; right: 90px; width: 230px;
+  background: white; box-shadow: 0 14px 32px rgba(4,120,87,0.24); border-radius: 16px;
+  overflow: hidden; z-index: 9999; padding-bottom: 5px; border: 1px solid rgba(16,185,129,0.25);
+}
+.theme-dropdown.active { display: block; animation: fadeIn 0.2s; }
+.theme-option { display: flex; align-items: center; padding: 10px 15px; cursor: pointer; transition: 0.2s; border-bottom: 1px solid #f1f5f9; }
+.theme-option:hover { background: var(--theme-light); padding-left: 19px; }
+.theme-color-box { width: 22px; height: 22px; border-radius: 6px; margin-right: 10px; border: 1px solid rgba(0,0,0,0.15); }
+.theme-name { font-size: 0.85rem; font-weight: 700; color: #374151; }
+
+.user-dropdown {
+  display: none; position: absolute; top: 56px; right: 0; width: 260px;
+  background: white; box-shadow: 0 14px 32px rgba(4,120,87,0.24); border-radius: 16px;
+  overflow: hidden; z-index: 9999; border: 1px solid rgba(16,185,129,0.25);
+}
+.user-dropdown.active { display: block; animation: fadeIn 0.2s; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.app-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, var(--theme-dark) 0%, #0b2922 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease, background-color 0.3s ease, left 0.3s ease;
+  z-index: 1040;
+  box-shadow: 4px 0 14px rgba(0,0,0,0.14);
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar.collapsed { width: var(--sidebar-collapsed-width); overflow: visible !important; }
+
+.sidebar-menu { list-style: none; padding: 6px 0; margin: 0; overflow-y: auto; overflow-x: hidden; flex: 1; }
+.sidebar.collapsed .sidebar-menu { overflow: visible !important; }
+
+.sidebar-menu::-webkit-scrollbar { width: 6px; }
+.sidebar-menu::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+.sidebar-menu::-webkit-scrollbar-thumb { background-color: var(--theme-accent); border-radius: 6px; }
+
+.sidebar-header-area { padding: 10px 12px; background: rgba(0,0,0,0.2); border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; }
+.sidebar-search-input { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.18); color: white; font-size: 0.85rem; border-radius: 10px; padding: 6px 10px; width: 100%; margin-right: 8px; outline: none; transition: 0.25s; }
+.sidebar-search-input::placeholder { color: rgba(255,255,255,0.68); }
+.sidebar-search-input:focus { background: rgba(255,255,255,0.24); border-color: var(--theme-accent); }
+.sidebar.collapsed .sidebar-search-input { display: none; }
+.toggle-btn { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); border-radius: 9px; color: #fff; font-size: 1.05rem; cursor: pointer; padding: 4px 9px; transition: 0.2s; }
+.toggle-btn:hover { background: rgba(255,255,255,0.26); }
+
+.nav-item { position: relative; }
+.nav-link { display: flex; align-items: center; padding: 10px 14px; color: rgba(255,255,255,0.92); text-decoration: none; transition: all 0.22s; cursor: pointer; border-left: 4px solid transparent; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.nav-link:hover, .nav-link.active, .nav-link.open { background-color: rgba(255,255,255,0.14); color: white; border-left-color: var(--theme-accent); }
+.nav-link i.icon { width: 24px; font-size: 1rem; text-align: center; margin-right: 10px; color: white; }
+.arrow-icon { margin-left: auto; margin-right: 6px; font-size: 0.78rem; transition: transform 0.3s ease; opacity: 0.8; }
+.nav-link.open .arrow-icon { transform: rotate(90deg); }
+.sidebar.collapsed .nav-text, .sidebar.collapsed .arrow-icon, .sidebar.collapsed .header-label { display: none; }
+.sidebar.collapsed .nav-link { padding: 12px 0; justify-content: center; }
+.sidebar.collapsed .nav-link i.icon { margin: 0; font-size: 1.2rem; }
+
+.header-label { padding: 14px 15px 5px 15px; font-size: 10px; color: rgba(255,255,255,0.55); text-transform: uppercase; font-weight: 800; letter-spacing: 1px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; }
+
+.submenu { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-in-out; background-color: rgba(0,0,0,0.2); list-style: none; padding: 0; }
+.submenu-link { display: flex; align-items: center; padding: 8px 15px 8px 46px; color: #e2e8f0; text-decoration: none; font-size: 13px; font-weight: 500; transition: 0.2s; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.submenu-link:hover { color: white; padding-left: 52px; background-color: rgba(255,255,255,0.1); }
+.submenu-link i { margin-right: 10px; font-size: 0.85rem; width: 14px; text-align: center; color: var(--theme-accent); }
+
+.sidebar.collapsed .nav-item:hover .submenu { display: block !important; max-height: 450px !important; overflow-y: auto; position: absolute; left: var(--sidebar-collapsed-width); top: 0; width: 240px; background: var(--theme-dark); box-shadow: 6px 6px 18px rgba(0,0,0,0.3); z-index: 99999; border-radius: 0 12px 12px 0; padding: 6px 0; border-left: 2px solid var(--theme-accent); }
+.sidebar.collapsed .nav-item:hover .submenu .submenu-link { padding: 9px 15px; color: rgba(255,255,255,0.94); }
+.sidebar.collapsed .submenu { display: none; }
+
+.content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, var(--theme-bg-start) 0%, var(--theme-bg-end) 100%);
+  position: relative;
+  z-index: 1;
+  transition: margin-left 0.3s ease;
+  min-width: 0;
+}
+.breadcrumb-bar {
+  background: rgba(255,255,255,0.94);
+  padding: 8px 18px;
+  font-size: 0.85rem;
+  color: #4b5563;
+  border-bottom: 1px solid rgba(16,185,129,0.2);
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+.breadcrumb-bar i.bc-home { color: var(--theme-dark); margin-right: 8px; }
+.bc-item { color: #6b7280; margin-right: 5px; font-weight: 600; }
+.bc-item::after { content: '›'; margin-left: 8px; color: #9ca3af; font-weight: bold; }
+.bc-item:last-of-type { font-weight: 800; color: var(--theme-dark); }
+.bc-item:last-of-type::after { content: ''; }
+
+.frames-stage {
+  flex: 1;
+  position: relative;
+  margin: 10px 14px;
+  min-height: 0;
+}
+.frame-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.frame-container iframe,
+.cached-app-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 6px 6px 18px var(--surface-shadow-dark), -4px -4px 14px #ffffff;
+}
+.cached-app-frame.frame-hidden {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+}
+.cached-app-frame.frame-active {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  z-index: 2;
+}
+
+.main-footer { height: var(--footer-height); background: rgba(255,255,255,0.94); border-top: 1px solid rgba(16,185,129,0.2); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 0.82rem; color: #4b5563; z-index: 0; }
+.footer-clock { font-family: monospace; font-weight: 800; color: var(--theme-dark); display: flex; align-items: center; gap: 10px; }
+
+.form-label {
+  font-size: 10.5px;
+  color: var(--theme-dark);
+  font-weight: 800;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.modal-input-group {
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: inset 3px 3px 7px var(--surface-shadow-dark), inset -3px -3px 7px var(--surface-shadow-light);
+  border: 1px solid #cbd5e1;
+  padding: 2px;
+}
+.modal-input-group .input-group-text {
+  background-color: transparent !important;
+  color: var(--theme-dark);
+  border: none;
+  font-weight: bold;
+  min-width: 32px;
+  justify-content: center;
+}
+.modal-input-group .form-control,
+.modal-input-group .form-select {
+  font-size: 12.5px;
+  border: none;
+  background-color: transparent;
+  font-weight: 600;
+  color: var(--text-dark);
+  padding: 6px 6px;
+}
+.modal-input-group .form-control:focus,
+.modal-input-group .form-select:focus { box-shadow: none; }
+
+.custom-table { margin-bottom: 0; border-collapse: collapse !important; width: 100%; }
+.table-header-theme th {
+  background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark)) !important;
+  color: white !important;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  border: 1px solid rgba(255,255,255,0.2) !important;
+  padding: 11px 9px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.custom-table td { vertical-align: middle; font-size: 12px; padding: 8px 8px; border: 1px solid #d1d5db !important; }
+.custom-table tbody tr:hover td { background-color: var(--theme-light) !important; }
+
+.btn-dual {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  color: white;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  height: 36px;
+  transition: 0.2s;
+  text-decoration: none;
+  box-shadow: 3px 3px 10px var(--surface-shadow-dark), -3px -3px 10px #ffffff;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.btn-dual:hover { opacity: 0.95; color: white; transform: translateY(-1px); }
+.btn-dual-text { padding: 0 12px; font-weight: 700; text-align: center; }
+.btn-dual-icon { width: 34px; min-width: 34px; background: rgba(0,0,0,0.16); height: 100%; display: flex; align-items: center; justify-content: center; font-size: 13px; border-radius: 10px 0 0 10px; }
+.bg-theme { background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark)); }
+
+.search-thumb { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--theme-primary); background: #f8fafc; }
+
+.dev-photo-circle {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--theme-primary);
+  box-shadow: 0 8px 22px rgba(4,120,87,0.25);
+  margin: 0 auto 12px auto;
+  display: block;
+}
+.dev-brand-logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 768px) {
+  .sidebar { position: absolute; height: calc(100vh - var(--header-height)); top: 0; left: 0; width: 245px; }
+  .sidebar.collapsed { left: -245px; width: 0; }
+  .content-wrapper { width: 100% !important; margin-left: 0 !important; }
+  .frames-stage { margin: 6px; }
+  .school-info-box { display: none; }
+  .ik-header-logo { width: 78px; height: 38px; }
+  .logo-img { display: none !important; }
+  .modal-dialog { margin: 0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<input type="hidden" id="gas_script_url" value="<?= scriptUrl ?>">
+
+<!-- SHARED ORBIT LOADER -->
+<div id="page-loader">
+  <div class="loader-wrapper">
+    <div class="loader-orbit"></div>
+    <div class="loader-text" id="loader-text">Wait</div>
+  </div>
+</div>
+
+<!-- =========================================================
+     LOGIN VIEW (MERGED DIRECTLY INTO INDEX)
+     ========================================================= -->
+<div id="login-view">
+  <div class="mobile-contact">
+    <i class="fab fa-whatsapp"></i> Support: <a href="https://wa.me/923439882714" target="_blank">+92-343-9882714</a>
+  </div>
+
+  <div class="login-wrapper">
+    <div class="brand-section">
+      <img src="" id="main-center-logo" class="brand-logo" alt="Logo">
+      <div id="school-name-text" class="brand-title">School Name</div>
+      <div class="brand-subtitle">Institute Management System V2.0</div>
+
+      <div class="ik-brand-badge">
+        <img src="https://mhbsvgqmwcsttqkzdmjc.supabase.co/storage/v1/object/public/Developer%20Info/My%20Logo.png" alt="IK-CREATIONS">
+        <div class="text-start lh-sm">
+          <div style="font-size: 0.78rem; font-weight: 800; color: #fef08a;">POWERED BY IK-CREATIONS</div>
+          <div style="font-size: 0.72rem; opacity: 0.92;">ikimdadafridi@gmail.com | +92-343-9882714</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="login-card">
+        <div class="login-avatar-wrap">
+          <div class="login-avatar-circle">
+            <img id="user-preview-img" src="" alt="User Photo" onerror="this.style.display='none'; document.getElementById('user-preview-icon').style.display='block';">
+            <i id="user-preview-icon" class="fas fa-user-shield"></i>
+          </div>
+          <div>
+            <h2 id="welcomeHeading">Welcome Back!</h2>
+            <p id="welcomeSubtext">Enter your credentials to sign in.</p>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><i class="fas fa-envelope"></i> Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+            <input type="email" id="email" class="form-control" list="active-emails" placeholder="Enter User Email" autocomplete="off" spellcheck="false" oninput="updateUserAvatarPreview()" onchange="updateUserAvatarPreview()" required>
+            <datalist id="active-emails"></datalist>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><i class="fas fa-lock"></i> Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+            <input type="text" id="password" class="form-control fake-password-mask" placeholder="Enter password" autocomplete="off" spellcheck="false" required>
+            <span class="input-group-text" style="cursor:pointer;" onclick="togglePass()">
+              <i class="fas fa-eye text-muted" id="eyeIcon"></i>
+            </span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-login" onclick="loginSubmit()">Sign In <i class="fas fa-sign-in-alt ms-2"></i></button>
+
+        <div class="forgot-pass">
+          <a href="javascript:void(0)" onclick="forgotPassPopup()">Forgot your password?</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MAIN APP SHELL VIEW
+     ========================================================= -->
+<div id="app-view">
+  <header class="main-header">
+    <div class="logo-area">
+      <img src="https://mhbsvgqmwcsttqkzdmjc.supabase.co/storage/v1/object/public/Developer%20Info/My%20Logo.png" class="ik-header-logo" alt="IK-CREATIONS">
+      <div class="header-partition"></div>
+      <img id="s-logo" src="" class="logo-img" alt="Logo">
+      <div class="school-info-box">
+        <div id="s-name" class="school-name">SCHOOL NAME</div>
+        <div id="s-address" class="school-address">Address...</div>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center">
+      <div class="session-badge d-none d-md-block" id="s-session"><i class="fas fa-calendar-check me-1"></i> Session: ...</div>
+
+      <div class="header-icons d-none d-sm-flex">
+        <button type="button" class="header-btn" id="btn_Search_Std" data-tooltip="Search Student" onclick="openSearchStudentModal()">
+          <i class="fas fa-search"></i>
+        </button>
+
+        <button type="button" class="header-btn" id="btn_Sys_Backup" data-tooltip="Database Backup" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzdp57dwpJHEjRFbKfISC7sCCnOwnkx8A_EMxjD6aI_9fzVsxXmlSMBy5W8oSx9g71t/exec', 'System', 'Backup')">
+          <i class="fas fa-database"></i>
+        </button>
+
+        <button type="button" class="header-btn" data-tooltip="Calendar" onclick="loadCalendar()">
+          <i class="fas fa-calendar-alt"></i>
+        </button>
+
+        <button type="button" class="header-btn" data-tooltip="Tasks" onclick="loadFrame('https://script.google.com/macros/s/AKfycby9LOr4p7uIOoNBHzA1ZzjF7_yKageNZ06LW_mdw2tpY7hchLvQlSI0NdNHra-goOIBJQ/exec', 'Reminder', 'Tasks')">
+          <i class="fas fa-tasks"></i>
+          <span class="badge-notif" id="badge-task">0</span>
+        </button>
+
+        <button type="button" class="header-btn" data-tooltip="Parent Replies" onclick="openMessagePopup()">
+          <i class="fas fa-comment-dots"></i>
+          <span class="badge-notif" id="badge-msg">0</span>
+        </button>
+
+        <button type="button" class="header-btn" data-tooltip="Student Applications" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzeV1zCZUZekEf9n0cZVKp3nXRa11fzJyk4rl-m-O5tIAqbENY3l7Ru_pn-RpsjDJ2r5w/exec', 'Parent App', 'Students Applications')">
+          <i class="fas fa-file-alt"></i>
+          <span class="badge-notif" id="badge-app">0</span>
+        </button>
+      </div>
+
+      <div class="position-relative d-flex align-items-center gap-2">
+        <button type="button" class="header-btn" data-tooltip="Theme Settings" onclick="toggleThemeMenu()">
+          <i class="fas fa-palette"></i>
+        </button>
+
+        <div id="themeDropdown" class="theme-dropdown">
+          <div class="p-2 bg-light text-center fw-bold border-bottom mb-1 text-dark">Select Color Theme</div>
+          <div class="theme-option" onclick="changeTheme('default')">
+            <div class="theme-color-box" style="background:#10b981;"></div>
+            <span class="theme-name">Default (Green)</span>
+          </div>
+          <div class="theme-option" onclick="changeTheme('blue')">
+            <div class="theme-color-box" style="background:#0284c7;"></div>
+            <span class="theme-name">Professional Blue</span>
+          </div>
+          <div class="theme-option" onclick="changeTheme('red')">
+            <div class="theme-color-box" style="background:#e11d48;"></div>
+            <span class="theme-name">Maroon Red</span>
+          </div>
+          <div class="theme-option" onclick="changeTheme('purple')">
+            <div class="theme-color-box" style="background:#9333ea;"></div>
+            <span class="theme-name">Deep Purple</span>
+          </div>
+          <div class="theme-option" onclick="changeTheme('orange')">
+            <div class="theme-color-box" style="background:#f97316;"></div>
+            <span class="theme-name">Sunset Orange</span>
+          </div>
+          <div class="theme-option" onclick="changeTheme('dark')">
+            <div class="theme-color-box" style="background:#475569;"></div>
+            <span class="theme-name">Slate Dark</span>
+          </div>
+        </div>
+
+        <div class="user-profile" onclick="toggleUserMenu()">
+          <img id="u-photo" src="" class="user-img" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
+          <div class="d-none d-md-block text-end lh-1 me-2 text-white">
+            <div id="u-name" style="font-weight: bold; font-size: 0.82rem; text-transform: uppercase;">USER</div>
+            <small id="u-role" style="font-size: 0.68rem; opacity:0.85;">Role</small>
+          </div>
+          <i class="fas fa-caret-down text-white small"></i>
+        </div>
+
+        <div id="userDropdown" class="user-dropdown">
+          <div style="background:linear-gradient(135deg, var(--theme-primary), var(--theme-dark)); color:white; padding:20px; text-align:center;">
+            <img id="u-photo-lg" src="" class="user-img" style="width:72px; height:72px; margin:0 auto; display:block; border:3px solid rgba(255,255,255,0.6);" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
+            <h6 class="mt-2 mb-0 fw-bold" id="u-name-pop">User</h6>
+            <small id="u-email-pop" style="opacity:0.85">email@domain.com</small>
+          </div>
+          <div style="background:#f8f9fa; padding:12px; display:flex; justify-content:space-between;">
+            <button class="btn btn-outline-success btn-sm fw-bold" onclick="changePass()"><i class="fas fa-key me-1"></i> Change Pass</button>
+            <button class="btn btn-danger btn-sm fw-bold" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i> Log out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <nav class="sidebar" id="mainSidebar">
+      <div class="sidebar-header-area">
+        <input type="text" id="menuSearch" class="sidebar-search-input" placeholder="Search Menu..." onkeyup="filterMenu()">
+        <button class="toggle-btn" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="nav-item">
+          <a class="nav-link" onclick="showDashboard()">
+            <i class="fas fa-th-large icon"></i>
+            <span class="nav-text">Dashboard</span>
+          </a>
+        </li>
+
+        <!-- Students Menu -->
+        <li class="nav-item" id="menu_Students">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-graduation-cap icon"></i>
+            <span class="nav-text">Students</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Std_Guardian" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwZcrLQADNpa7VK7eAG8snx95vZWjkxu5zi7t9z1KffuI5aS-tpBXozwwjemj7UZlW_/exec', 'Students', 'Guardian Entry')"><i class="fas fa-angle-double-right"></i> Guardian Entry</a></li>
+            <li><a class="submenu-link" id="btn_Std_Reg" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwyyfYZiB1f_FjKX8-6c2zjOywztGUu9pPsCoi1vr3hjfhSSdvZTqbrtT1M4ZHGnbZ3MQ/exec', 'Students', 'Registration')"><i class="fas fa-angle-double-right"></i> Registration</a></li>
+            <li><a class="submenu-link" id="btn_Std_Enroll" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzmjEdwzOXF2kXy81Z3PKUZPPQSYN2RHAOmpfxeJw0HJKYPOKD94IzF4vEbTxbdjsWMBg/exec', 'Students', 'Enrollment')"><i class="fas fa-angle-double-right"></i> Enrollment</a></li>
+            <li><a class="submenu-link" id="btn_Std_List" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwMrFWWGmc8485lPpoR4qnbTpV20Zshc83NO46wEscbBK9fZ1unadZd0rnfHTW7K_LsRw/exec', 'Students', 'Student List')"><i class="fas fa-angle-double-right"></i> Student List</a></li>
+            <li><a class="submenu-link" id="btn_Std_ID" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxdvbag0WkpCKTRqzS66dMUlgZu9xB2lYBYiMS5EoeJ9FDurxoi0wmlFLUJfOjTqVM7cw/exec', 'Students', 'ID Cards')"><i class="fas fa-angle-double-right"></i> ID Cards</a></li>
+            <li><a class="submenu-link" id="btn_Std_Withdraw" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyWtHbvaoYAAN_h3Cid9FIlgKx9RvGMljCsJpfda0UwS3EIhia5WO8-95i2SSnOv8kBkw/exec', 'Students', 'Student Withdrawa')"><i class="fas fa-angle-double-right"></i> Student Withdraw</a></li>
+            <li><a class="submenu-link" id="btn_Std_Struck" onclick="loadFrame('https://script.google.com/macros/s/AKfycbz0ZGaLazTTohLKhMyoDtvXsTcvV95tCRyOvg6G7PEfrecFajxH3olDT6L-EQjAjMcm/exec', 'Students', 'Struck Off Student')"><i class="fas fa-angle-double-right"></i> Struck Off Student</a></li>
+            <li><a class="submenu-link" id="btn_Std_Char" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyawuwE94HHAnkwPOLdTkRpnqOc6PSnjnY_dkU-SgBmeBcwpsFNGWdPSaoAz1y40xN3pg/exec', 'Students', 'Character Certificate')"><i class="fas fa-angle-double-right"></i> Character Certificate</a></li>
+            <li><a class="submenu-link" id="btn_Std_Change" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxF6DZbrPf1xO0ZwOHLOxTIV2oP8uiZJfXVEKoOpry3Qps2l7IDpOQR0UfD2HEXgKc7/exec', 'Students', 'Change Section')"><i class="fas fa-angle-double-right"></i> Change Section</a></li>
+            <li><a class="submenu-link" id="btn_Std_Birth" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyMg22DniZeZWVOXWt1ISFOnAe4tDYXTcNDJeQ9aVXbSsVsGRxcum3j8Q5D_U0YKlhK/exec', 'Students', 'Birth/NOC')"><i class="fas fa-angle-double-right"></i> Birth / NOC</a></li>
+            <li><a class="submenu-link" id="btn_Std_Photo" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyqqDL4jT2uZaoE-0OGlieFspk7MPj_fyJtWS59tMa1Ryqr2eD1s_VwARqSTq84RDD2/exec', 'Students', 'Update Photos')"><i class="fas fa-angle-double-right"></i> Update Photo</a></li>
+            <li><a class="submenu-link" id="btn_Std_Warn" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwAo_G-G7LD8ZMre7RNq4qEkG5_jWTaPxyQjFLnfKSCOqfz6Vxlu9z-zzJEguB47wRy/exec', 'Students', 'Warning Letter')"><i class="fas fa-angle-double-right"></i> Warning Letter</a></li>
+            <li><a class="submenu-link" id="btn_Std_New" onclick="loadFrame('https://script.google.com/macros/s/AKfycbze6JX_hF0qtawV4w-Gbs126QaAsc5sBKYPix1wR8NBrLKICGilQYxB_Tq18MqFJxjcxw/exec', 'Students', 'New Admission')"><i class="fas fa-angle-double-right"></i> New Admission</a></li>
+          </ul>
+        </li>
+
+        <!-- Examination Menu -->
+        <li class="nav-item" id="menu_Exam">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-edit icon"></i>
+            <span class="nav-text">Examination</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Exam_Sub" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzawdmO0-ioVfhzGB59EbbHeG0xXqJF7-_9jsT_De-76flfEJWPrUrggNt5PQHRMQAz/exec', 'Examination', 'Subjects Entry')"><i class="fas fa-angle-double-right"></i> Subjects Entry</a></li>
+            <li><a class="submenu-link" id="btn_Exam_Assign" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxDG41wrLyCytniogHNb62NELX-c73bnaOQzfygp47T2Py0_ZI6aSIbi5qQV_aqGP0HAw/exec', 'Examination', 'Assign Subject')"><i class="fas fa-angle-double-right"></i> Assign Subject to Class</a></li>
+            <li><a class="submenu-link" id="btn_Exam_Date" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyUMpmo418i2E6YfCVvYyL3TnnPs256HT5VKf3OHos83VPbGh-3DR8GjOJ_lxq8p1e9/exec', 'Examination', 'Exam Date Sheet')"><i class="fas fa-angle-double-right"></i> Exam Date Sheet</a></li>
+            <li><a class="submenu-link" id="btn_Exam_AssignDate" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzuMr0TQCFD-UFA_bdrnDtCLzBtPpXM9t13jtUWoH9yOZ8vMsomidnL1oGdNG8-mvMPvw/exec', 'Examination', 'Assign Date Sheet')"><i class="fas fa-angle-double-right"></i> Assign Date Sheet</a></li>
+            <li><a class="submenu-link" id="btn_Exam_Roll" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxTlQPQFOWEYtdXAgQZtakDEpZ3TDaSeeeWFQjHRuHA6fgXNczHANOy4QXPgOVWzWx_/exec', 'Examination', 'Print Roll No')"><i class="fas fa-angle-double-right"></i> Print Roll No</a></li>
+            <li><a class="submenu-link" id="btn_Exam_Marks" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyy2PY6f_hd3J7a_HK0MH_VQ8mplx5UXPz6YZ3E34SS16qz10H-ATzPiCfguDUG5NwWIw/exec', 'Examination', 'Marks Entry')"><i class="fas fa-angle-double-right"></i> Marks Entry</a></li>
+            <li><a class="submenu-link" id="btn_Exam_Onln" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwstP_KhBRULgtrYRa6_HW_lWEvDIQvIc8AYT4ME7yf40YiD9FhGq45PBgoLb6TiKWZ/exec', 'Examination', 'Online Marks Entry Access')"><i class="fas fa-angle-double-right"></i> Online Marks Entry</a></li>
+            <li><a class="submenu-link" id="btn_Exam_View" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzBGhZ6ybbGVOcYRwq1_hOTv8aKEMKIbEvLA4hgci6G_GD_YJk2wCe1lJ3iaM9icFxt/exec', 'Examination', 'View Results')"><i class="fas fa-angle-double-right"></i> View Results</a></li>
+            <li><a class="submenu-link" id="btn_Exam_Pos" onclick="loadFrame('https://script.google.com/macros/s/AKfycbw8P_ExU_WL8EROPoER-Qq3zpRU3MJ64QK1DMySFaNCsaSe4rb52nxBLQ8rrz2kN8HsGg/exec', 'Examination', 'Position Holders')"><i class="fas fa-angle-double-right"></i> Position Holders</a></li>
+            <li><a class="submenu-link" id="btn_Exam_Promo" onclick="loadFrame('https://script.google.com/macros/s/AKfycbw9gqm70oOsQ-Iwsp6k-0uEY-hvoKxpHQdAaMhWN7McVjG3u8fZfFMp26dxBMFlqD5o/exec', 'Examination', 'Student Promotion')"><i class="fas fa-angle-double-right"></i> Student Promotion</a></li>
+            <li><a class="submenu-link" id="btn_Exam_Prov" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyHYAW70kyP8gGA3GqpuqvijlVSEhEquOTz0E2z_mZOHX9-GidKDs231vTBFK-k5iz8WA/exec', 'Examination', 'Provisional Cert')"><i class="fas fa-angle-double-right"></i> Provisional Certificate</a></li>
+          </ul>
+        </li>
+
+        <!-- Fee Menu -->
+        <li class="nav-item" id="menu_Fee">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-money-bill-wave icon"></i>
+            <span class="nav-text">Fee</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Fee_Str" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwUKZrqldn6-w3Bn5YMCXGkRMYiT-o6NTJi_fUShJE7Ju1L42TCuk0MsoGYCLm1zo8DFA/exec', 'Fee', 'Fee Structure')"><i class="fas fa-angle-double-right"></i> Fee Structure</a></li>
+            <li><a class="submenu-link" id="btn_Fee_Gen" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzqsAkkm86DyEWyn5FuoMcF3tiUAE8TYdbWuu-rO5-QPfkV3iDBbJxaz7FpVd27uYPhhA/exec', 'Fee', 'Generate Fee')"><i class="fas fa-angle-double-right"></i> Generate Fee</a></li>
+            <li><a class="submenu-link" id="btn_Fee_Bal" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxPaKyI5YgrfngCQvCimXzJIONynyZRwCkFsO75tCf09BXusE4EqHFmih4MX0gawOYXXw/exec', 'Fee', 'Balance Fee')"><i class="fas fa-angle-double-right"></i> Balance Fee</a></li>
+            <li><a class="submenu-link" id="btn_Fee_Coll" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyjSjroCtihNaZ1sL2jyIJYjnxQQs8jXWAlvU0zfAbf6qMSQ0XDemTjdwYJwWJOol549w/exec', 'Fee', 'Fee Collection')"><i class="fas fa-angle-double-right"></i> Fee Collection</a></li>
+            <li><a class="submenu-link" id="btn_Fee_Hist" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwZaDAdqR9m781IN5tRFHS5lYBs3y7PJTiwtdeo19VMPXyGGOuCLuTVDO9NXgjUzcU1Kw/exec', 'Fee', 'Fee History')"><i class="fas fa-angle-double-right"></i> Fee History</a></li>
+            <li><a class="submenu-link" id="btn_Fee_Ledger" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzJwClm7jC7a4rhU4NTJ3pOW73NGI6CnAIUjdFkoh1JhbfY-4dIRtzC02rMEMV1lkGU/exec', 'Fee', 'Student Ledger')"><i class="fas fa-angle-double-right"></i> Student Ledger</a></li>
+          </ul>
+        </li>
+
+        <!-- Accounts Menu -->
+        <li class="nav-item" id="menu_Acc">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-calculator icon"></i>
+            <span class="nav-text">Accounts</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Acc_Chart" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwq4jr5UqQILg6S4wVtx2lywB9NwZdTCqR8Q_BdUHDq-LwT3ZhgWmzhLVqGPi4ZmBYm/exec', 'Accounts', 'Charts of Accounts')"><i class="fas fa-angle-double-right"></i> Charts of Accounts</a></li>
+            <li><a class="submenu-link" id="btn_Acc_Sal_Gen" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwbrpyPa6j-ahUmQ52SNIHfwikhiquInmFQ5PmJqGQVhoqmzXuH0gxaGONQBvVuiTjhLA/exec', 'Accounts', 'Generate Salary')"><i class="fas fa-angle-double-right"></i> Generate Salary</a></li>
+            <li><a class="submenu-link" id="btn_Acc_Sal_Pay" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwcTdiUmq66qs9ic579fW-XD7KQp-ZkCispUqAAkZ1q0wdtoZoEqwq7C6jWZCJOkHghdA/exec', 'Accounts', 'Pay Salary')"><i class="fas fa-angle-double-right"></i> Pay Salary</a></li>
+            <li><a class="submenu-link" id="btn_Acc_Exp" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyiUCuXqCHYiCAwA6KAdSo9rVXST1nNygS1njAgm_zRTfj-UGj7StBHdbqKAABV7KqT/exec', 'Accounts', 'Add Expense')"><i class="fas fa-angle-double-right"></i> Add Expense</a></li>
+            <li><a class="submenu-link" id="btn_Acc_Inc" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzwAS943M1CRGiVqOELjcziTjApYZk5ici60IXMmb8yY0d3tWCcPVqgieiw1GCyzLgv/exec', 'Accounts', 'Add Other Income')"><i class="fas fa-angle-double-right"></i> Add Other Income</a></li>
+            <li><a class="submenu-link" id="btn_Acc_Equity" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzNdu-HEe_tW_FXGX5gb8N1i9L-XelZLk3Nxxz40vUzEelKID1EzVM3TI9_GRnJRLpU/exec', 'Accounts', 'Owner Equity')"><i class="fas fa-angle-double-right"></i> Owner Equity</a></li>
+            <li><a class="submenu-link" id="btn_Acc_Ledger" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwb0x58uT7IvGfeX0HwmGAS69f2TG3n4oInl1Kr8kLsI8dJR8DevaKSqFfD-w_H8Cdt8w/exec', 'Accounts', 'Accounts Ledger')"><i class="fas fa-angle-double-right"></i> Accounts Ledger</a></li>
+          </ul>
+        </li>
+
+        <!-- Attendance Menu -->
+        <li class="nav-item" id="menu_Att">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-calendar-check icon"></i>
+            <span class="nav-text">Attendance</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Att_QR" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzulzIwb0Ttun4VKoic_D_H6jRqkh--KgSMFUaoG-a4fI8jgCzrtjokhCicNU1HiOKj/exec', 'Attendance', 'QR/Barcode')"><i class="fas fa-angle-double-right"></i> QR/Barcode Attend.</a></li>
+            <li><a class="submenu-link" id="btn_Att_Mark" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzjANt04RyXry49oRNh7XwoBF_2Br25r3uRP7xr-Y_dCZzIkt-R-gbiT2WbjIe9wdAW/exec', 'Attendance', 'Mark Attendance')"><i class="fas fa-angle-double-right"></i> Mark Attendance</a></li>
+            <li><a class="submenu-link" id="btn_Att_Absent" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyqEA5yRjYWNtRz7NuZg6mZG7iYOKQBuVoBJOvOzD23s5TnS6lDwHYExTODPL4pZkuSYQ/exec', 'Attendance', 'Absent/Leave')"><i class="fas fa-angle-double-right"></i> Absent / Leave Students</a></li>
+            <li><a class="submenu-link" id="btn_Att_Det" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxQQZJqoJy1fokC-2FAIloA8Hf1SXKd8jOE9_79fJ4508yqFLFpVJg7FX-obLM9owqb/exec', 'Attendance', 'Attendance Details')"><i class="fas fa-angle-double-right"></i> Attendance Details</a></li>
+            <li><a class="submenu-link" id="btn_Att_Search" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyqL-Fd5LyG25aSW5kGf41BV-2v9vpguLiJEjT4UQDZ9NIZe_g1qf5PYXolOVGdpnoM/exec', 'Attendance', 'Search Attendance')"><i class="fas fa-angle-double-right"></i> Search Attendance</a></li>
+            <li><a class="submenu-link" id="btn_Att_Emp" onclick="loadFrame('https://script.google.com/macros/s/AKfycbw0iA46H1734b0JisEI2h_fInWN71Q8m1kEWtgUqL08h2AnPOe9rn4kKO5GgeqhMVkqBQ/exec', 'Attendance', 'Employee Attendance')"><i class="fas fa-angle-double-right"></i> Employee Attendance</a></li>
+            <li><a class="submenu-link" id="btn_Att_EmpDet" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyW1NIQp14416c-yq7R0HtDcRKRf21UE5doGzMfoM8xcaJlZpGwqcbWYJl0pHxYbbpk/exec', 'Attendance', 'Emp. Attend. Details')"><i class="fas fa-angle-double-right"></i> Emp. Attend. Details</a></li>
+          </ul>
+        </li>
+
+        <!-- HR Menu -->
+        <li class="nav-item" id="menu_HR">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-users icon"></i>
+            <span class="nav-text">HR</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_HR_Reg" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwcw232xMjN52E9Vcu9pF4PYJYCAhmJwpQJYTcg3kkNWKU8gT_rjyPn3CfUQIBrZ7mE/exec', 'HR', 'Employee Registration')"><i class="fas fa-angle-double-right"></i> Employee Registration</a></li>
+            <li><a class="submenu-link" id="btn_HR_Det" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwmKe5p2TOwkUdlrkkrwp9fApzKnxLsOA_sdYU7TfJgKQMg2UqfQOO_G5RQYjYplaN9/exec', 'HR', 'Employee Details')"><i class="fas fa-angle-double-right"></i> Employee Details</a></li>
+            <li><a class="submenu-link" id="btn_HR_ID" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzivdiT_KcivCNttcCJ3CDIKrMh78U6FJWEg45w0qEMrMxr_Nh3UXcPQ15XwrsiBplz/exec', 'HR', 'Employee ID Card')"><i class="fas fa-angle-double-right"></i> Employee ID Card</a></li>
+            <li><a class="submenu-link" id="btn_HR_Exp" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyI1HUStru5tAKIvuVo3KarP4XDwh0plqfhaZPVUeB8_w-WeshXXSnZS6hJ5_VxE4Zg/exec', 'HR', 'Experiance Certificate')"><i class="fas fa-angle-double-right"></i> Experiance Certificate</a></li>
+            <li><a class="submenu-link" id="btn_HR_Warn" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyjmFP34USP6CNkW3pMxWEvkbQJW_t5LkCo1xd-K_LgjOCuzdR_OVtteZCEyI8jnVrsYw/exec', 'HR', 'Warning Letter')"><i class="fas fa-angle-double-right"></i> Warning Letter</a></li>
+            <li><a class="submenu-link" id="btn_HR_Warn" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwMeQaJfV9AnEpg9uPRsvznnhndAW_V0eTnemzIudJO80-dC43u6LoT0-q9ZbqSSNTM/exec', 'HR', 'Employee Documents')"><i class="fas fa-angle-double-right"></i> Employee Documents</a></li>
+          </ul>
+        </li>
+
+        <!-- Scholarships Menu -->
+        <li class="nav-item" id="menu_Sch">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-book icon"></i>
+            <span class="nav-text">Scholarships</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Sch_Reg" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzPrBerdOlBbcujgZr-6zsGoMTG-_6PwNk1DnzMHXn2ZffQOlH7mkzNoluNW9_dX4j6/exec', 'Scholarships', 'Registration')"><i class="fas fa-angle-double-right"></i> Registration</a></li>
+            <li><a class="submenu-link" id="btn_Sch_List" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzp7Pw8EY_l1Mpx3ouYsuHNXKRP3Vi0xTqC0bIpzNYAQNVNMDkzAUg9ILxfoD6Vcn7j/exec', 'Scholarships', 'Students List')"><i class="fas fa-angle-double-right"></i> Register Students List</a></li>
+            <li><a class="submenu-link" id="btn_Sch_Res" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwiPTR9UIo8DUK1elb8n6_Vdz3Ob57wcatCd2INO7zsZzM0DF0PrMcj9CZOjxQ_FDIb5g/exec', 'Scholarships', 'Result')"><i class="fas fa-angle-double-right"></i> Scholarship Result</a></li>
+            <li><a class="submenu-link" id="btn_Sch_Res" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyYFOYGIBlVs4r72lFMZ4ZpSss2JXU5y-rzoXGUUiqXs-Dm6EPXvqIUm1atNTPLecDM/exec', 'Scholarships', 'Syllabus')"><i class="fas fa-angle-double-right"></i> Scholarship Syllabus</a></li>
+          </ul>
+        </li>
+
+        <!-- Exam Paper Menu -->
+        <li class="nav-item" id="menu_Pap">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-file-alt icon"></i>
+            <span class="nav-text">Exam Paper</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Pap_A" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxFv1HvjoUjdLCjTxxzJtPTk2FmydWrl57iM0aWtJJY3QK08I-8WkOudXZM_93K1Vewag/exec', 'Exam Paper', 'Compose Section-A')"><i class="fas fa-angle-double-right"></i> Compose Section-A</a></li>
+            <li><a class="submenu-link" id="btn_Pap_B" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzOV8Kg8UGQKgPUn3_Zsh8nonz3Xs48C98tR-XyvZOMtwjysvMuzMD1kgz6Wt0O2MTa/exec', 'Exam Paper', 'Compose Section-B')"><i class="fas fa-angle-double-right"></i> Compose Section-B</a></li>
+            <li><a class="submenu-link" id="btn_Pap_C" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyXRAjOUO00yoxWv_Hf-weQP3ViNfnlFGiS2DlwcawOgLhp5Y1DWLF42wdQoV4Nih13/exec', 'Exam Paper', 'Compose Section-C')"><i class="fas fa-angle-double-right"></i> Compose Section-C</a></li>
+            <li><a class="submenu-link" id="btn_Pap_EditA" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzAs7fUBdxB_8Knh2LuElNlOMahNYKEjw_kjviJf5-5OyOF17iWCggBTqCAXii_eQOH/exec', 'Exam Paper', 'Edit/Print Section-A')"><i class="fas fa-angle-double-right"></i> Edit/Print Section-A</a></li>
+            <li><a class="submenu-link" id="btn_Pap_EditBC" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxYvPwmwYrE8AzFm_dfNwoaF-DOTXkNAQq02HfUbB8ziHuekGce2DtGMUjo45PrYOotTg/exec', 'Exam Paper', 'Edit/Print Sec-B-C')"><i class="fas fa-angle-double-right"></i> Edit/Print Section-B-C</a></li>
+          </ul>
+        </li>
+
+        <!-- Daily Progress Report -->
+        <li class="nav-item" id="menu_DPR">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-chart-bar icon"></i>
+            <span class="nav-text">Daily Progress</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Daily_tsk" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwzEy5qOOOv8Rzhveik_0_8zk-TmxTiz6C3w45e3GSVzw3Zost9K0fQ1tNpLA1J0kuB/exec', 'DPR', 'Principal Daily Checklist')"><i class="fas fa-angle-double-right"></i> Principal Daily Checklist</a></li>
+            <li><a class="submenu-link" id="btn_DPR_Perf" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzstQ1FIO81vRyKAU6NXlh_uuK-5Z4kdgb_tJfALg15So5x7CB9ptlTxDhGp8xHU8nf/exec', 'DPR', 'Student Performance')"><i class="fas fa-angle-double-right"></i> Student Performance</a></li>
+            <li><a class="submenu-link" id="btn_DPR_Test" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyQhzJJnKFXcWevceGg2GfCMANMUYtBpr3j4elpoMNWrXIVS6fSNtY9eWYIJB704knB/exec', 'DPR', 'Test Management')"><i class="fas fa-angle-double-right"></i> Test Management</a></li>
+            <li><a class="submenu-link" id="btn_DPR_Diary" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwU5PWc-RmtFpaOe7ZG-z2GXkmulqQhgLWGjhHW_srIGjR4MV-QAgVPfCRYPR9rq338Kw/exec', 'DPR', 'Diary/Nook Book')"><i class="fas fa-angle-double-right"></i> Diary/Nook Book</a></li>
+            <li><a class="submenu-link" id="btn_DPR_Eval" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwlZ_WdOJyzvs1AAuBPR0jtn4QCe1FxlwGwTSaghm1bl9pmi2erzt0YXrYHSjNi2CKL/exec', 'DPR', 'Subject Evaluation')"><i class="fas fa-angle-double-right"></i> Subject Evaluation</a></li>
+            <li><a class="submenu-link" id="btn_DPR_Syll" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzxuWYkkGv01HixQ-ULQ88R7zicctaFj-fcgfdNBrv-0VrbJ669-3_2O_AX5N43lN01/exec', 'DPR', 'Syllabus Inspection')"><i class="fas fa-angle-double-right"></i> Syllabus Inspection</a></li>
+            <li><a class="submenu-link" id="btn_DPR_Disc" onclick="loadFrame('https://script.google.com/macros/s/AKfycby-i0iaYShryVNtYRsFInr7P7qkXut2bEdHcwIMK1jDUE8eBpvefykGBydjbb8m3QK9/exec', 'DPR', 'Student Discipline')"><i class="fas fa-angle-double-right"></i> Student Discipline</a></li>
+            <li><a class="submenu-link" id="btn_DPR_PerMgmt" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwuKmCRyfIXbM_ic3QvsibFLIl-VwGYT87Tim-mD7Gz1emm8kziBjcREbSph2LvBqJ1/exec', 'DPR', 'Period Management')"><i class="fas fa-angle-double-right"></i> Period Management</a></li>
+            <li><a class="submenu-link" id="btn_DPR_Half" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxunGXqFK9KrvTI3Guyvx8Q2hXvvSAdMDtkjINQMnGlXwtlt2qABMTBmC3FYbwSvB1H/exec', 'DPR', 'Student Half Leave')"><i class="fas fa-angle-double-right"></i> Student Half Leave</a></li>
+            <li><a class="submenu-link" id="btn_DPR_Print" onclick="loadFrame('https://script.google.com/macros/s/AKfycby9oiTiBMdTnt-RTxgBUaD05RLde-CzcqjfcFc2sj37FAHjRMku4JWDfKCRRLPbL6Qp/exec', 'DPR', 'Print Progress Report')"><i class="fas fa-angle-double-right"></i> Print Progress Report</a></li>
+          </ul>
+        </li>
+
+        <!-- Transport Menu -->
+        <li class="nav-item" id="menu_Trans">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-bus icon"></i>
+            <span class="nav-text">Transport</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Trans_Veh" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxdd5PYUD6SlpzXevOVKFrpRC5HnnThL41xE54g4bwJk6OXdMKl4z0qNo5Bbmh6HbF_iA/exec', 'Transport', 'Vehicle Entry')"><i class="fas fa-angle-double-right"></i> Vehicle Entry</a></li>
+            <li><a class="submenu-link" id="btn_Trans_Std" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzBy-TReWb2GE9Og598ttp7BXFyvq56bIyeUyOeo-Nn3enzh7Zt7wDMj5Uy6uE0IKjSrw/exec', 'Transport', 'Transport Students')"><i class="fas fa-angle-double-right"></i> Transport Students</a></li>
+            <li><a class="submenu-link" id="btn_Trans_Fee" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzSDN5pd_4fLj-4IrKkc7WeW0sISW3w65jJp1cXVfhUcIqkqptYO8fm_wQOtarVQW-9Pw/exec', 'Transport', 'Transport Fee')"><i class="fas fa-angle-double-right"></i> Transport Fee</a></li>
+          </ul>
+        </li>
+
+        <!-- Meetings Menu -->
+        <li class="nav-item" id="menu_Meet">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-handshake icon"></i>
+            <span class="nav-text">Meetings</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Meet_Reg" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxoM75X9i7Bpdg7FSzjYJ4TKE_ZKZKukqw07q-Gy88AyLkEqoFjxlRAdggoFRiLHjnR/exec', 'Meetings', 'Register Meeting')"><i class="fas fa-angle-double-right"></i> Register Meeting</a></li>
+            <li><a class="submenu-link" id="btn_Meet_Agd" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxUwZkHjZd59lgv0DWjNkmgo0DdrLfW44iCHc3XyijtaQQqTYV7khoEHdBp7sipfrE0/exec', 'Meetings', 'Agenda & Decisions')"><i class="fas fa-angle-double-right"></i> Agenda &amp; Decisions</a></li>
+          </ul>
+        </li>
+
+        <!-- Parent App Menu -->
+        <li class="nav-item" id="menu_Par">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-mobile-alt icon"></i>
+            <span class="nav-text">Parent App</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Par_Diary" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyW-KmsNW0RyVLidM0AKn7sfz7CVerH4w2E50G0BIoQILvAQvC_q9irKcrpGhuy_Nvg/exec', 'Parent App', 'Student Diary')"><i class="fas fa-angle-double-right"></i> Student Diary</a></li>
+            <li><a class="submenu-link" id="btn_Par_Msg" onclick="loadFrame('https://script.google.com/macros/s/AKfycbz408Se9HHjlD6OiAyK652jEYuOPG1hZ2IzXKx4HWzV4zSNLutWQo9ku0icK8-yv5In/exec', 'Parent App', 'Message to Parent')"><i class="fas fa-angle-double-right"></i> Message to Parent</a></li>
+            <li><a class="submenu-link" id="btn_Par_App" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzeV1zCZUZekEf9n0cZVKp3nXRa11fzJyk4rl-m-O5tIAqbENY3l7Ru_pn-RpsjDJ2r5w/exec', 'Parent App', 'Students Applications')"><i class="fas fa-angle-double-right"></i> Students Applications</a></li>
+            <li><a class="submenu-link" id="btn_Par_Feed" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxIlYmlOfFWHHPSDiTqFmhEhrOYLsEYRybwTFymaCtPH4JDLIO2T5c9ltMjtV_ZObvu/exec', 'Parent App', 'Parent Feedback')"><i class="fas fa-angle-double-right"></i> Parent Feedback</a></li>
+            <li><a class="submenu-link" id="btn_s_v" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzrOIk-LWsQTBsQM5cvW6A4bqnISz8o0AmusCZnFIFK8AZfZrq5QoMjQlsBzm7xR5dAgg/exec', 'Parent App', 'Summer Vacation Task')"><i class="fas fa-angle-double-right"></i> Summer Vacation Task</a></li>
+          </ul>
+        </li>
+
+        <!-- SMS Menu -->
+        <li class="nav-item" id="menu_SMS">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-sms icon"></i>
+            <span class="nav-text">SMS</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_SMS_Std" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyMstX4cHhA65ExKSK1C6UrargK4QKs278GiWZjqZO_q0GRsh-d7YTMAbfvs0eV7iFvmg/exec', 'SMS', 'Msg to Students')"><i class="fas fa-angle-double-right"></i> General Msg (Std)</a></li>
+            <li><a class="submenu-link" id="btn_SMS_Emp" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwpG3vpGFNuEZaNQOB2tpPCzj3cKRBXzor-0yZM9rMp8ONP18bnhyh_nTnyzBHukrmQ/exec', 'SMS', 'Msg to Employee')"><i class="fas fa-angle-double-right"></i> General Msg (Emp)</a></li>
+            <li><a class="submenu-link" id="btn_SMS_Att" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyE_R-t_mtfLCuNk3pfKH0vdcqciB9h8-LJmiKe0B2fYZwNtHNReTUkynybA-nooOUU/exec', 'SMS', 'Attendance Message')"><i class="fas fa-angle-double-right"></i> Attendance Message</a></li>
+            <li><a class="submenu-link" id="btn_SMS_Def" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxCM02HWDwWl3RZ15kBiQ5E1xDS2E38WWC7bIvzkwtbTRZvf4uy5jk1QJbCU7gEnxn2/exec', 'SMS', 'Fee Defaulter Message')"><i class="fas fa-angle-double-right"></i> Fee Defaulter Message</a></li>
+            <li><a class="submenu-link" id="btn_SMS_Res" onclick="loadFrame('https://script.google.com/macros/s/AKfycby3M1Wv0iAOo0hBlGO-55eQ3AwYrpI5GCE-uDacqyHn5qralrGaMA15iRx7Kj0RKgC6Ow/exec', 'SMS', 'Result Message')"><i class="fas fa-angle-double-right"></i> Result Message</a></li>
+            <li><a class="submenu-link" id="btn_SMS_Sch" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxqy3pTu1jO8YbWGVb6crn2d7Sq9lqGRDWUFJnC3PxlDLwDNZc4OLsDReEbCXwqzlbsOg/exec', 'SMS', 'Scholarship Message')"><i class="fas fa-angle-double-right"></i> Scholarship Message</a></li>
+            <li><a class="submenu-link" id="btn_SMS_EmailEmp" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwEitewm4OlBRst2KZoQSPugzonXK6eMWNCOymNUO1f8hndSOfW_MI-C-isR9i71M7vNw/exec', 'SMS', 'Email to Employee')"><i class="fas fa-angle-double-right"></i> Email to Employee</a></li>
+            <li><a class="submenu-link" id="btn_SMS_EmailGen" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxs50yMAwBqHPN_SOT5biG6sImBtPI3xPlEajNmQRVyQ85DaYGwKYydLmWbPBV_zIOy2w/exec', 'SMS', 'Email General Messages')"><i class="fas fa-angle-double-right"></i> Email General Msg</a></li>
+            <li><a class="submenu-link" id="btn_SMS_Ad" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwFcJaJHjNm7NPJc4wCytIfAPXQNRhOSdp9hh3YMQ9ZaPiBzC12C5QHVK8YjtHOvyFzmA/exec', 'SMS', 'Advertisement Messages')"><i class="fas fa-angle-double-right"></i> Advertisement Msg</a></li>
+          </ul>
+        </li>
+
+        <!-- Reminder + Task Menu -->
+        <li class="nav-item" id="menu_Rem">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-bell icon"></i>
+            <span class="nav-text">Reminder/Task</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Rem_Rem" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzpNnSnYl5MTO2vcfcfSxF6JIX2RFT45PvNVZZK3U0omquDWHHwUvvi8Kb6gP_NLFwkZA/exec', 'Reminder', 'Reminders')"><i class="fas fa-angle-double-right"></i> Reminders</a></li>
+            <li><a class="submenu-link" id="btn_Rem_Task" onclick="loadFrame('https://script.google.com/macros/s/AKfycby9LOr4p7uIOoNBHzA1ZzjF7_yKageNZ06LW_mdw2tpY7hchLvQlSI0NdNHra-goOIBJQ/exec', 'Reminder', 'Tasks')"><i class="fas fa-angle-double-right"></i> Tasks</a></li>
+          </ul>
+        </li>
+
+        <!-- Miscellaneous Menu -->
+        <li class="nav-item" id="menu_Misc">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-cubes icon"></i>
+            <span class="nav-text">Miscellaneous</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Misc_Hostel" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzuPXqfggm4qugaeivHfrd2zYzsSmUETXkFX931gvZGCNhpPuM9Z6v-QHh2LI928rWHDw/exec', 'Misc', 'Hostel Students')"><i class="fas fa-angle-double-right"></i> Hostel Students</a></li>
+            <li><a class="submenu-link" id="btn_Misc_Issue" onclick="loadFrame('https://script.google.com/macros/s/AKfycbwI-jlm9wZCmsxswTzQbD7D9WlVLPP7RgiMNTBWW8M7QpmKN689kltzITzJqgGu10Eh/exec', 'Misc', 'Student Issues')"><i class="fas fa-angle-double-right"></i> Student Issues</a></li>
+            <li><a class="submenu-link" id="btn_Misc_SyllRep" onclick="loadFrame('https://script.google.com/macros/s/AKfycbypnLLz-fq8TWHk1NSzUyo3Z89Jx8-2SOIyMzIhXk_JzoRv6jqxVw5xFZXRLD2yJ0Wsfg/exec', 'Misc', 'Syllabus Reports')"><i class="fas fa-angle-double-right"></i> Syllabus Reports</a></li>
+            <li><a class="submenu-link" id="btn_Misc_Lib" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzwdsCCcZGH2e0TFZ07XNwT4e3-4q8z3TDsZPs_ILcQeJmS8_heXRgoSQyqpB6VvGW0lg/exec', 'Misc', 'Library Books')"><i class="fas fa-angle-double-right"></i> Library Books</a></li>
+            <li><a class="submenu-link" id="btn_Misc_Lab" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyyl6aZkn3gDMd5t3BxuVvJcpuG5UhkIBGG4ZGsWDeN3Cm0maUEiDdnkjv1JLBWUzn8/exec', 'Misc', 'Laboratory')"><i class="fas fa-angle-double-right"></i> Laboratory</a></li>
+            <li><a class="submenu-link" id="btn_Misc_Rec" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyr2vbRw0rJPTCPCM0g_8qcZi8LFLFTOuIlB_uBATH6lfVp9oySJeFu2pZx2qkJP-z8/exec', 'Misc', 'Receiption')"><i class="fas fa-angle-double-right"></i> Receiption</a></li>
+            <li><a class="submenu-link" id="btn_Misc_Stock" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzpGIEMeD1Dm8OLHnST80n6GuAOfzDBpaMsXC57uAX3nRLdRaWNodHXYIqirkc_K_UH/exec', 'Misc', 'Stock Register')"><i class="fas fa-angle-double-right"></i> Stock Register</a></li>
+            <li><a class="submenu-link" id="btn_Misc_Sport" onclick="loadFrame('https://script.google.com/macros/s/AKfycbz80O-qU3f6n_y94bISd_wvAetRMqdlDdJRd6gnegiJycBZo5DdIX34jRaTFovhaciK/exec', 'Misc', 'Sports List')"><i class="fas fa-angle-double-right"></i> Sports List</a></li>
+            <li><a class="submenu-link" id="btn_Misc_Ad" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxO3NfMIMJBEg_EhS3-QI1mVPaF0E4AzwhsV9nlDXI5QZq8Hr__6JVb_81_gKUFeVnRLw/exec', 'Misc', 'Advertisement')"><i class="fas fa-angle-double-right"></i> Advertisement</a></li>
+          </ul>
+        </li>
+
+        <!-- Settings Menu -->
+        <li class="nav-item" id="menu_Set">
+          <a class="nav-link" onclick="toggleSubmenu(this)">
+            <i class="fas fa-cogs icon"></i>
+            <span class="nav-text">Settings</span>
+            <i class="fas fa-chevron-right arrow-icon"></i>
+          </a>
+          <ul class="submenu">
+            <li><a class="submenu-link" id="btn_Set_Class" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzH8Hec7DsEHhXDOzYWDnsiIwpf-UZlcxw-TNGlIlBkFd0Bt74hXgiSSycxKxrScDHk/exec', 'Settings', 'Class/Section')"><i class="fas fa-layer-group"></i> Class/Section</a></li>
+            <li><a class="submenu-link" id="btn_Set_Ses" onclick="loadFrame('https://script.google.com/macros/s/AKfycbz1Oeh2RaCU4tjJ_4GpIsiAY_YWAt9Ni4Y7vw3c74GMEA09aWu_jAKHkf-0sAcZuQwC/exec', 'Settings', 'Session')"><i class="fas fa-history"></i> Session</a></li>
+            <li><a class="submenu-link" id="btn_Set_Year" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyXVEmRDQ7k59sTsud_ZXh5pl7_pxjDjfu8DaCMt4CsJAWVb-T81qFs62aasUD0ANq6bg/exec', 'Settings', 'Year')"><i class="fas fa-calendar"></i> Year</a></li>
+            <li><a class="submenu-link" id="btn_Set_User" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyJ33oP7bgPePntjqFdWglQYP4lVt7seDOelJrV0m4eMo3rkrQZkcxfV6jd8yeUscJk0w/exec', 'Settings', 'Users')"><i class="fas fa-user-cog"></i> Users</a></li>
+            <li><a class="submenu-link" id="btn_Set_Hist" onclick="loadFrame('https://script.google.com/macros/s/AKfycbxhkDQ7TzUQnbuuYrJWfdNvP7md54HMRLSFEdrGNdbI4JBtmKq0kBX1-E_nBseObUvO2g/exec', 'Settings', 'Login History')"><i class="fas fa-list-alt"></i> Login History</a></li>
+            <li><a class="submenu-link" id="btn_Set_Inst" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzcn_NaM--zqpwCS2y9wJPkINlbH6igfn3JXWgBlQ_iYIX5j2DMHcB3Fc6-reA2sVJ4/exec', 'Settings', 'Institute Details')"><i class="fas fa-university"></i> Institute Details</a></li>
+            <li><a class="submenu-link" id="btn_Set_Sup" onclick="loadFrame('https://script.google.com/macros/s/AKfycbyvSFAFSQRypHanTp8ctTZrW90S8JqKFFopbrcSW4bG-Oy-szb9MryYAR-d2qnqMhdQ/exec', 'Settings', 'Supervisory Staff')"><i class="fas fa-book"></i> Supervisory Staff</a></li>
+          </ul>
+        </li>
+
+        <!-- IMPORTANT LINKS -->
+        <li class="header-label">IMPORTANT LINKS</li>
+        <li class="nav-item"><a class="nav-link" id="btn_Sys_Notif" onclick="loadFrame('https://script.google.com/macros/s/AKfycbzgdYkSqtohBDUfwQ-WcKgipQf7nxEkHCU29R5tjSESS-vOzMqQsiwtVPQiWmdRHm9qZw/exec', 'System', 'Notifications')"><i class="far fa-circle icon text-warning"></i><span class="nav-text">Notifications</span></a></li>
+        <li class="nav-item"><a class="nav-link" onclick="openAbout()"><i class="far fa-circle icon text-info"></i><span class="nav-text">About Us</span></a></li>
+        <li class="nav-item"><a class="nav-link" onclick="logout()"><i class="far fa-circle icon text-danger"></i><span class="nav-text">Log Out</span></a></li>
+      </ul>
+    </nav>
+
+    <main class="content-wrapper">
+      <div class="breadcrumb-bar">
+        <div id="breadcrumb" class="d-flex align-items-center">
+          <i class="fas fa-home bc-home"></i> <span class="bc-item">Home</span> <span class="bc-item">Dashboard</span>
+        </div>
+        <button type="button" id="btnRefreshFrame" class="btn btn-sm btn-outline-success fw-bold ms-auto py-0 px-2" style="display:none; font-size:11px; border-radius:8px;" onclick="refreshActiveFrame()">
+          <i class="fas fa-sync-alt me-1"></i> Reload Form
+        </button>
+      </div>
+
+      <!-- SINGLE UNIFIED FRAME STAGE FOR DASHBOARD AND ALL FORMS -->
+      <div class="frames-stage">
+        <div id="form-container" class="frame-container"></div>
+      </div>
+
+      <footer class="main-footer">
+        <div>Copyright &copy; 2026 <b>IK-CREATIONS (IMDAD KHAN)</b>. All rights reserved.</div>
+        <div class="footer-clock">
+          <span id="footer-date"></span> | <span id="footer-time"></span>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- MESSAGES LIST MODAL -->
+<div class="modal fade" id="msgModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header text-white py-2" style="background:linear-gradient(135deg, var(--theme-primary), var(--theme-dark));">
+        <h5 class="modal-title fw-bold"><i class="fas fa-comments me-2"></i>Parent Replies</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-3">
+        <div class="table-responsive">
+          <table class="table custom-table table-hover align-middle mb-0">
+            <thead class="table-header-theme">
+              <tr>
+                <th>S.No</th><th>ID</th><th>Name</th><th>From</th><th>Date</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="msgTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPLY DETAIL MODAL -->
+<div class="modal fade" id="replyModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header text-white py-2" style="background:linear-gradient(135deg, var(--theme-primary), var(--theme-dark));">
+        <h5 class="modal-title fw-bold">Message Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-3" style="background: var(--theme-light);">
+        <div class="mb-3">
+          <label class="form-label">TEACHER MESSAGE (By <span id="detail-teacher-name"></span>):</label>
+          <div class="p-3 bg-white border rounded-3 fw-semibold" id="detail-msg"></div>
+        </div>
+        <div class="mb-1">
+          <label class="form-label">PARENT REPLY:</label>
+          <div class="p-3 bg-white border border-success rounded-3 fw-semibold" id="detail-reply"></div>
+        </div>
+      </div>
+      <div class="modal-footer bg-light py-2">
+        <button type="button" class="btn-dual bg-theme" onclick="backToList()">
+          <span class="btn-dual-icon"><i class="fas fa-arrow-left"></i></span>
+          <span class="btn-dual-text">Back to List</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT SEARCH MODAL -->
+<div class="modal fade" id="studentSearchModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header text-white py-2" style="background:linear-gradient(135deg, var(--theme-primary), var(--theme-dark));">
+        <h5 class="modal-title fw-bold"><i class="fas fa-search me-2"></i>Search Student</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-3" style="background: var(--theme-light);">
+
+        <div class="row g-2 mb-3 align-items-end p-3 rounded-4 bg-white shadow-sm">
+          <div class="col-md-2">
+            <label class="form-label"><i class="fas fa-calendar"></i> Session</label>
+            <div class="input-group modal-input-group">
+              <select id="searchSession" class="form-select" onchange="onSessionChange()">
+                <option value="">Loading...</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label"><i class="fas fa-user"></i> Student Name</label>
+            <div class="input-group modal-input-group">
+              <input type="text" id="searchName" class="form-control" placeholder="Search Name..." onfocus="clearOtherInputs(this.id)" onkeyup="filterStudents()">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><i class="fas fa-user-tie"></i> Father Name</label>
+            <div class="input-group modal-input-group">
+              <input type="text" id="searchFather" class="form-control" placeholder="Search Father Name..." onfocus="clearOtherInputs(this.id)" onkeyup="filterStudents()">
+            </div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label"><i class="fas fa-id-card"></i> Student ID</label>
+            <div class="input-group modal-input-group">
+              <input type="text" id="searchIdInput" class="form-control" placeholder="Exact ID..." onfocus="clearOtherInputs(this.id)" onkeyup="filterStudents()">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><i class="fas fa-users"></i> Family ID</label>
+            <div class="input-group modal-input-group">
+              <input type="text" id="searchFamily" class="form-control" placeholder="Search Family ID..." onfocus="clearOtherInputs(this.id)" onkeyup="filterStudents()">
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+          <small class="fw-bold" style="color:var(--theme-dark);" id="searchResultInfo">Ready</small>
+          <button type="button" class="btn btn-sm btn-outline-success fw-bold py-0 px-2" style="font-size:11px; border-radius:8px;" onclick="refreshStudentSearchCache()">
+            <i class="fas fa-sync-alt me-1"></i> Refresh List
+          </button>
+        </div>
+
+        <div class="table-responsive bg-white rounded-3 p-2 shadow-sm" style="min-height: 240px;">
+          <table class="table custom-table table-hover align-middle mb-0">
+            <thead class="table-header-theme">
+              <tr>
+                <th width="60">Photo</th>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Father Name</th>
+                <th>Class-Sec</th>
+                <th>Family ID</th>
+                <th>DOB</th>
+                <th>Gender</th>
+                <th width="115">Action</th>
+              </tr>
+            </thead>
+            <tbody id="searchTableBody">
+              <tr><td colspan="9" class="text-center text-muted">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT PROFILE MODAL -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header text-white py-2" style="background:linear-gradient(135deg, var(--theme-primary), var(--theme-dark));">
+        <h5 class="modal-title fw-bold"><i class="fas fa-id-card me-2"></i>Student Profile</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4" style="background: var(--theme-light);">
+        <input type="hidden" id="prof_studentId">
+        <input type="hidden" id="prof_awrNo">
+
+        <div class="bg-white rounded-4 p-3 shadow-sm mb-3">
+          <div class="row align-items-center">
+            <div class="col-md-3 text-center mb-2 mb-md-0">
+              <img id="prof_photo" src="" style="width: 145px; height: 170px; object-fit: cover; border: 3px solid var(--theme-primary); border-radius: 14px; background:#fff;" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
+            </div>
+            <div class="col-md-9">
+              <h6 class="fw-bold border-bottom pb-2 mb-3 text-uppercase" style="color:var(--theme-dark); font-size:12px; letter-spacing:0.7px;"><i class="fas fa-user-graduate me-1"></i> Student Details</h6>
+              <div class="row g-2 small">
+                <div class="col-md-3"><strong>ID:</strong> <span id="prof_id"></span></div>
+                <div class="col-md-3"><strong>Name:</strong> <span id="prof_name" class="fw-bold text-dark"></span></div>
+                <div class="col-md-3"><strong>Father Name:</strong> <span id="prof_father"></span></div>
+                <div class="col-md-3"><strong>Class-Sec:</strong> <span id="prof_class"></span></div>
+                <div class="col-md-3"><strong>DOB:</strong> <span id="prof_dob"></span></div>
+                <div class="col-md-3"><strong>AWR No:</strong> <span id="prof_awr"></span></div>
+                <div class="col-md-3"><strong>Form-B:</strong> <span id="prof_formB"></span></div>
+                <div class="col-md-3"><strong>Father CNIC:</strong> <span id="prof_fatherCNIC"></span></div>
+                <div class="col-md-3"><strong>Status:</strong> <span id="prof_status" class="badge bg-success"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-4 p-3 shadow-sm mb-3">
+          <h6 class="fw-bold border-bottom pb-2 mb-3 text-uppercase" style="color:var(--theme-dark); font-size:12px; letter-spacing:0.7px;"><i class="fas fa-user-shield me-1"></i> Guardian Details</h6>
+          <div class="row g-2 small">
+            <div class="col-md-3"><strong>Name:</strong> <span id="prof_gName"></span></div>
+            <div class="col-md-3"><strong>CNIC:</strong> <span id="prof_gCnic"></span></div>
+            <div class="col-md-3"><strong>Contact:</strong> <span id="prof_gContact"></span></div>
+            <div class="col-md-3"><strong>WhatsApp:</strong> <span id="prof_gWa"></span></div>
+            <div class="col-md-6"><strong>Current Addr:</strong> <span id="prof_gCurrAdd"></span></div>
+            <div class="col-md-6"><strong>Permanent Addr:</strong> <span id="prof_gPermAdd"></span></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-4 p-3 shadow-sm">
+          <h6 class="fw-bold border-bottom pb-2 mb-3 text-uppercase" style="color:var(--theme-dark); font-size:12px; letter-spacing:0.7px;"><i class="fas fa-folder-open me-1"></i> School Leaving Certificate (SLC) Record Tracking</h6>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label">Select File Name for SLC</label>
+              <div class="input-group modal-input-group"><select id="prof_slcFile" class="form-select"></select></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Serial Number</label>
+              <div class="input-group modal-input-group"><input type="text" id="prof_slcSerial" class="form-control"></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Remarks</label>
+              <div class="input-group modal-input-group"><input type="text" id="prof_slcRemarks" class="form-control"></div>
+            </div>
+            <div class="col-md-2">
+              <button type="button" class="btn-dual bg-theme w-100" onclick="saveProfileSLC()">
+                <span class="btn-dual-icon"><i class="fas fa-save"></i></span>
+                <span class="btn-dual-text">Save</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT US MODAL -->
+<div class="modal fade" id="aboutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header text-white py-2" style="background:linear-gradient(135deg, var(--theme-primary), var(--theme-dark));">
+        <h5 class="modal-title fw-bold"><i class="fas fa-info-circle me-2"></i>About Us</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="closeAbout()"></button>
+      </div>
+      <div class="modal-body text-center p-4">
+        <img src="https://mhbsvgqmwcsttqkzdmjc.supabase.co/storage/v1/object/public/Developer%20Info/Imdad%20Khan.jpg" class="dev-photo-circle" alt="Imdad Khan">
+        <img src="https://mhbsvgqmwcsttqkzdmjc.supabase.co/storage/v1/object/public/Developer%20Info/My%20Logo.png" class="dev-brand-logo" alt="IK-CREATIONS">
+        <h5 class="fw-bold mb-0" style="color:var(--theme-dark);">Developed by: IK-CREATIONS</h5>
+        <p class="text-muted fw-semibold mb-3">(IMDAD KHAN)</p>
+        <hr>
+        <div class="d-grid gap-2">
+          <a href="https://wa.me/923439882714" target="_blank" class="btn btn-outline-success fw-bold"><i class="fab fa-whatsapp fa-lg me-1"></i> WhatsApp: +92-343-9882714</a>
+          <a href="mailto:ikimdadafridi@gmail.com" class="btn btn-outline-danger fw-bold"><i class="fas fa-envelope fa-lg me-1"></i> Email: ikimdadafridi@gmail.com</a>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center bg-light">
+        <small class="text-muted fw-semibold">© 2026 IK-CREATIONS (IMDAD KHAN)</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// =========================================================
+// DIRECT SUPABASE CLIENT & SHARED HELPERS
+// =========================================================
+var IMS_SUPABASE_ORIGIN = "https://mhbsvgqmwcsttqkzdmjc.supabase.co";
+var IMS_STORAGE_PUBLIC = IMS_SUPABASE_ORIGIN + "/storage/v1/object/public/";
+var IMS_SUPABASE_KEY = "sb_publishable_IMYB4RCSNqQS44h8NHftxQ_2Cu-xBpC";
+var imsSupabase = window.supabase.createClient(IMS_SUPABASE_ORIGIN, IMS_SUPABASE_KEY);
+
+var IMS_BUCKET_INST = "Institution Data";
+var IMS_BUCKET_USER = "User Pictures";
+var IMS_BUCKET_STUDENT = "Students Pictures";
+
+var user = null;
+var g_activeUsers = [];
+var g_instituteData = null;
+var g_clockInterval = null;
+var g_loginInitialized = false;
+
+var themes = {
+  'default': { primary: '#10b981', dark: '#047857', teal: '#0d9488', light: '#ecfdf5', accent: '#34d399', hover: '#059669', bgStart: '#f0fdf4', bgEnd: '#dcfce7', loaderBg: 'rgba(4, 120, 87, 0.92)' },
+  'blue':    { primary: '#0284c7', dark: '#0369a1', teal: '#0d9488', light: '#e0f2fe', accent: '#38bdf8', hover: '#0ea5e9', bgStart: '#f0f9ff', bgEnd: '#e0f2fe', loaderBg: 'rgba(3, 105, 161, 0.92)' },
+  'red':     { primary: '#e11d48', dark: '#9f1239', teal: '#be123c', light: '#ffe4e6', accent: '#fb7185', hover: '#f43f5e', bgStart: '#fff1f2', bgEnd: '#ffe4e6', loaderBg: 'rgba(159, 18, 57, 0.92)' },
+  'purple':  { primary: '#9333ea', dark: '#6b21a8', teal: '#7e22ce', light: '#f3e8ff', accent: '#c084fc', hover: '#a855f7', bgStart: '#faf5ff', bgEnd: '#f3e8ff', loaderBg: 'rgba(107, 33, 168, 0.92)' },
+  'orange':  { primary: '#f97316', dark: '#c2410c', teal: '#ea580c', light: '#ffedd5', accent: '#fb923c', hover: '#ea580c', bgStart: '#fff7ed', bgEnd: '#ffedd5', loaderBg: 'rgba(194, 65, 12, 0.92)' },
+  'dark':    { primary: '#475569', dark: '#1e293b', teal: '#334155', light: '#f1f5f9', accent: '#94a3b8', hover: '#334155', bgStart: '#f8fafc', bgEnd: '#e2e8f0', loaderBg: 'rgba(30, 41, 59, 0.92)' }
+};
+
+function showLoader(txt) {
+  document.getElementById('loader-text').innerText = txt || 'Wait';
+  document.getElementById('page-loader').style.display = 'block';
+}
+function hideLoader() {
+  document.getElementById('page-loader').style.display = 'none';
+}
+
+function toggleThemeMenu() {
+  document.getElementById('themeDropdown').classList.toggle('active');
+  document.getElementById('userDropdown').classList.remove('active');
+}
+
+function changeTheme(themeName) {
+  var selectedTheme = themes[themeName];
+  if (selectedTheme) {
+    var root = document.documentElement.style;
+    root.setProperty('--theme-primary', selectedTheme.primary);
+    root.setProperty('--theme-dark', selectedTheme.dark);
+    root.setProperty('--theme-teal', selectedTheme.teal);
+    root.setProperty('--theme-light', selectedTheme.light);
+    root.setProperty('--theme-accent', selectedTheme.accent);
+    root.setProperty('--theme-hover', selectedTheme.hover);
+    root.setProperty('--theme-bg-start', selectedTheme.bgStart);
+    root.setProperty('--theme-bg-end', selectedTheme.bgEnd);
+    root.setProperty('--theme-loader-bg', selectedTheme.loaderBg);
+    localStorage.setItem('appTheme', themeName);
+  }
+  var dd = document.getElementById('themeDropdown');
+  if (dd) dd.classList.remove('active');
+}
+
+(function initSavedTheme() {
+  var savedTheme = localStorage.getItem('appTheme');
+  if (savedTheme && themes[savedTheme]) changeTheme(savedTheme);
+})();
+
+function resolveStorageImg(url, bucketName) {
+  if (!url) return "";
+  var s = String(url).trim();
+  if (!s) return "";
+  if (s.startsWith("data:image")) return s;
+
+  if (!/^https?:\/\//i.test(s)) {
+    var cleanPath = s.replace(/^\/+/, "");
+    var lowerBucket = String(bucketName || "").toLowerCase();
+    if (lowerBucket && cleanPath.toLowerCase().startsWith(lowerBucket + "/")) {
+      cleanPath = cleanPath.substring(lowerBucket.length + 1);
+    }
+    var encodedPath = cleanPath.split('/').map(p => encodeURIComponent(p)).join('/');
+    return `${IMS_STORAGE_PUBLIC}${encodeURIComponent(bucketName)}/${encodedPath}`;
+  }
+
+  try {
+    if (s.includes("drive.google.com")) {
+      if (s.includes("thumbnail?id=") && s.includes("&sz=s1000")) return s;
+      var id = "";
+      var m1 = s.match(/id=([a-zA-Z0-9_-]{20,})/);
+      var m2 = s.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+      if (m1) id = m1[1];
+      else if (m2) id = m2[1];
+      else if (s.indexOf("/file/d/") > -1) id = s.split('/file/d/')[1].split('/')[0];
+      if (id) return "https://drive.google.com/thumbnail?id=" + id + "&sz=s1000";
+    }
+  } catch (e) {}
+  return s;
+}
+
+async function fetchAllDirect(table, selectCols, filterFn, orderCol) {
+  let countQuery = imsSupabase.from(table).select(selectCols, { count: 'exact', head: true });
+  if (filterFn) countQuery = filterFn(countQuery);
+  const { count, error: cErr } = await countQuery;
+  if (cErr) throw cErr;
+
+  if (count && count > 0) {
+    const promises = [];
+    for (let from = 0; from < count; from += 1000) {
+      let q = imsSupabase.from(table).select(selectCols);
+      if (filterFn) q = filterFn(q);
+      if (orderCol) q = q.order(orderCol, { ascending: true });
+      promises.push(q.range(from, from + 999));
+    }
+    const results = await Promise.all(promises);
+    let all = [];
+    for (let i = 0; i < results.length; i++) {
+      if (results[i].error) throw results[i].error;
+      if (results[i].data) all = all.concat(results[i].data);
+    }
+    return all;
+  }
+
+  let all = [];
+  let from = 0;
+  while (true) {
+    let q = imsSupabase.from(table).select(selectCols);
+    if (filterFn) q = filterFn(q);
+    if (orderCol) q = q.order(orderCol, { ascending: true });
+    const { data, error } = await q.range(from, from + 999);
+    if (error) throw error;
+    if (!data || data.length === 0) break;
+    all = all.concat(data);
+    if (data.length < 1000) break;
+    from += 1000;
+  }
+  return all;
+}
+
+// =========================================================
+// LOGIN VIEW LOGIC (ZERO-FETCH CACHED + DIRECT SUPABASE)
+// =========================================================
+function applyLoginBranding(data) {
+  if (!data) return;
+  if (data.logo) {
+    document.getElementById('appFavicon').href = data.logo;
+    var logoImg = document.getElementById('main-center-logo');
+    logoImg.src = data.logo;
+    logoImg.style.display = "block";
+  }
+  if (data.name) {
+    var nameDiv = document.getElementById('school-name-text');
+    nameDiv.innerText = data.name;
+    nameDiv.style.display = "block";
+  }
+}
+
+function populateActiveUserEmails(usersList) {
+  g_activeUsers = Array.isArray(usersList) ? usersList : [];
+  const dataList = document.getElementById('active-emails');
+  dataList.innerHTML = '';
+  g_activeUsers.forEach(u => {
+    let option = document.createElement('option');
+    option.value = u.email;
+    dataList.appendChild(option);
+  });
+  updateUserAvatarPreview();
+}
+
+async function initLoginView() {
+  if (g_loginInitialized) return;
+  g_loginInitialized = true;
+
+  // Instant zero-fetch cached branding & active emails
+  try {
+    const cachedInst = localStorage.getItem('ims_login_inst_v1');
+    if (cachedInst) {
+      g_instituteData = JSON.parse(cachedInst);
+      applyLoginBranding(g_instituteData);
+    }
+    const cachedUsers = localStorage.getItem('ims_login_users_v1');
+    if (cachedUsers) {
+      populateActiveUserEmails(JSON.parse(cachedUsers));
+    }
+  } catch (e) {}
+
+  try {
+    const [resInst, resSess, resUsers] = await Promise.all([
+      imsSupabase.from('Institute_Data').select('*').order('id', { ascending: true }).limit(1),
+      imsSupabase.from('Session_Sheet').select('session').order('id', { ascending: false }).limit(5),
+      imsSupabase.from('Users_Sheet').select('empName,email,status,photo').eq('status', 'Active')
+    ]);
+
+    let currentSession = "N/A";
+    if (resSess.data && resSess.data.length > 0) {
+      for (let i = 0; i < resSess.data.length; i++) {
+        if (resSess.data[i].session) { currentSession = resSess.data[i].session; break; }
+      }
+    }
+
+    if (resInst.data && resInst.data.length > 0) {
+      const row = resInst.data[0];
+      g_instituteData = {
+        name: row.instituteName || 'SCHOOL NAME',
+        address: row.address || '',
+        phone: row.phone || '',
+        whatsapp: row.whatsapp || '',
+        email: row.email || '',
+        reg: row.boardRegNo || '',
+        psra: row.psraRegNo || '',
+        logo: resolveStorageImg(row.schoolLogo, IMS_BUCKET_INST),
+        currentSession: currentSession
+      };
+      applyLoginBranding(g_instituteData);
+      try { localStorage.setItem('ims_login_inst_v1', JSON.stringify(g_instituteData)); } catch (e) {}
+    }
+
+    if (resUsers.data && Array.isArray(resUsers.data)) {
+      const mappedUsers = resUsers.data.filter(r => r.email).map(r => ({
+        email: r.email,
+        name: r.empName || '',
+        photo: resolveStorageImg(r.photo, IMS_BUCKET_USER)
+      }));
+      populateActiveUserEmails(mappedUsers);
+      try { localStorage.setItem('ims_login_users_v1', JSON.stringify(mappedUsers)); } catch (e) {}
+    }
+  } catch (err) {
+    console.error("Login init error:", err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initLoginView);
+window.addEventListener('load', initLoginView);
+setTimeout(initLoginView, 0);
+
+function updateUserAvatarPreview() {
+  const val = (document.getElementById('email').value || '').trim().toLowerCase();
+  const img = document.getElementById('user-preview-img');
+  const icon = document.getElementById('user-preview-icon');
+  const heading = document.getElementById('welcomeHeading');
+  const subtext = document.getElementById('welcomeSubtext');
+
+  const matched = g_activeUsers.find(u => String(u.email || '').trim().toLowerCase() === val);
+  if (matched) {
+    heading.innerText = matched.name ? ("Welcome, " + matched.name + "!") : "Welcome Back!";
+    subtext.innerText = matched.email;
+    if (matched.photo) {
+      img.src = matched.photo;
+      img.style.display = "block";
+      icon.style.display = "none";
+    } else {
+      img.style.display = "none";
+      icon.style.display = "block";
+    }
+  } else {
+    heading.innerText = "Welcome Back!";
+    subtext.innerText = "Enter your credentials to sign in.";
+    img.style.display = "none";
+    icon.style.display = "block";
+  }
+}
+
+document.getElementById('password').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') loginSubmit();
+});
+
+function togglePass() {
+  var x = document.getElementById("password");
+  var icon = document.getElementById("eyeIcon");
+  if (x.classList.contains("fake-password-mask")) {
+    x.classList.remove("fake-password-mask");
+    icon.classList.remove("fa-eye");
+    icon.classList.add("fa-eye-slash");
+  } else {
+    x.classList.add("fake-password-mask");
+    icon.classList.remove("fa-eye-slash");
+    icon.classList.add("fa-eye");
+  }
+}
+
+function getPKDateTime() {
+  const now = new Date();
+  let dateStr = "";
+  let timeStr = "";
+  try {
+    dateStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(now);
+    timeStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
+  } catch (e) {
+    dateStr = now.toISOString().split('T')[0];
+    timeStr = now.toLocaleTimeString();
+  }
+  return { dateStr: dateStr, timeStr: timeStr };
+}
+
+async function loginSubmit() {
+  const email = document.getElementById('email').value.trim();
+  const pass = document.getElementById('password').value;
+
+  if (!email || !pass) {
+    Swal.fire({ icon: 'warning', title: 'Incomplete', text: 'Please enter both email and password.', confirmButtonColor: '#047857' });
+    return;
+  }
+  showLoader("Signing In");
+
+  try {
+    const { data: users, error: uErr } = await imsSupabase
+      .from('Users_Sheet')
+      .select('*')
+      .ilike('email', email);
+    if (uErr) throw uErr;
+
+    const userRow = (users || []).find(u =>
+      String(u.email || '').trim().toLowerCase() === email.toLowerCase() &&
+      String(u.password || '') === String(pass)
+    );
+
+    if (!userRow) {
+      hideLoader();
+      return Swal.fire({ icon: 'error', title: 'Login Failed', text: 'Invalid Email or Password', confirmButtonColor: '#047857' });
+    }
+
+    if (userRow.status === 'Inactive') {
+      hideLoader();
+      return Swal.fire({ icon: 'error', title: 'Login Failed', text: 'Account Deactivated. Contact Admin.', confirmButtonColor: '#047857' });
+    }
+
+    const dt = getPKDateTime();
+    const historyPayload = {
+      id: Date.now(),
+      empName: userRow.empName,
+      email: userRow.email,
+      loginDate: dt.dateStr,
+      loginTime: dt.timeStr,
+      logOutTime: '',
+      totalTime: ''
+    };
+
+    const pUpdateUser = imsSupabase.from('Users_Sheet').update({ logDetails: 'Log in', system: navigator.userAgent }).eq('id', userRow.id);
+    const pInsertHist = imsSupabase.from('login_History_Sheet').insert(historyPayload);
+    const pPerms = imsSupabase.from('User_Permissions_Sheet').select('*').ilike('email', userRow.email);
+    const pInst = g_instituteData
+      ? Promise.resolve(g_instituteData)
+      : (async () => {
+          const [ri, rs] = await Promise.all([
+            imsSupabase.from('Institute_Data').select('*').order('id', { ascending: true }).limit(1),
+            imsSupabase.from('Session_Sheet').select('session').order('id', { ascending: false }).limit(5)
+          ]);
+          let sess = 'N/A';
+          if (rs.data) {
+            for (let x of rs.data) { if (x.session) { sess = x.session; break; } }
+          }
+          if (ri.data && ri.data.length > 0) {
+            const row = ri.data[0];
+            return {
+              name: row.instituteName, address: row.address, phone: row.phone,
+              whatsapp: row.whatsapp, email: row.email, reg: row.boardRegNo,
+              psra: row.psraRegNo, logo: resolveStorageImg(row.schoolLogo, IMS_BUCKET_INST),
+              currentSession: sess
+            };
+          }
+          return { name: 'SCHOOL NAME', address: '', phone: '', logo: '', currentSession: sess };
+        })();
+
+    const [, , resPerms, instData] = await Promise.all([pUpdateUser, pInsertHist, pPerms, pInst]);
+    g_instituteData = instData;
+
+    let userPermissions = {};
+    if (resPerms.data && resPerms.data.length > 0) {
+      const pr = resPerms.data[0];
+      for (let k in pr) {
+        if (k !== 'id' && k !== 'email' && k !== 'empName') {
+          let v = pr[k];
+          userPermissions[k] = (v === true || v === 'TRUE' || v === 'Yes' || v === 'yes');
+        }
+      }
+    }
+
+    const scriptUrl = document.getElementById('gas_script_url').value || '';
+    const userData = {
+      name: userRow.empName,
+      email: userRow.email,
+      role: userRow.role,
+      photo: resolveStorageImg(userRow.photo, IMS_BUCKET_USER),
+      scriptUrl: scriptUrl,
+      canViewSettings: userRow.IsViewSetting || 'No',
+      permissions: userPermissions,
+      institute: instData
+    };
+
+    hideLoader();
+    enterMainApp(userData);
+  } catch (err) {
+    hideLoader();
+    Swal.fire({ icon: 'error', title: 'Login Error', text: err.message || 'Connection failed', confirmButtonColor: '#047857' });
+  }
+}
+
+async function forgotPassPopup() {
+  const { value: email } = await Swal.fire({
+    title: 'Recover Password', input: 'email', inputLabel: 'Enter your email address', inputPlaceholder: 'email@example.com',
+    showCancelButton: true, confirmButtonText: 'Send', confirmButtonColor: '#047857', cancelButtonColor: '#d33'
+  });
+
+  if (email) {
+    showLoader("Sending");
+    try {
+      const { data: rows, error } = await imsSupabase
+        .from('Users_Sheet')
+        .select('email,password')
+        .ilike('email', email.trim())
+        .limit(1);
+      if (error) throw error;
+
+      if (!rows || rows.length === 0) {
+        hideLoader();
+        return Swal.fire({ title: 'Error', text: 'Email not found.', icon: 'error', confirmButtonColor: '#047857' });
+      }
+
+      google.script.run
+        .withFailureHandler(err => {
+          hideLoader();
+          Swal.fire({ title: 'Error', text: err.message, icon: 'error', confirmButtonColor: '#047857' });
+        })
+        .withSuccessHandler(function(res) {
+          hideLoader();
+          Swal.fire({ title: res.success ? 'Sent!' : 'Error', text: res.message, icon: res.success ? 'success' : 'error', confirmButtonColor: '#047857' });
+        })
+        .sendRecoveryEmail(rows[0].email, rows[0].password);
+    } catch (err) {
+      hideLoader();
+      Swal.fire({ title: 'Error', text: err.message, icon: 'error', confirmButtonColor: '#047857' });
+    }
+  }
+}
+
+// =========================================================
+// MAIN APP SHELL & ZERO-FETCH TRANSITION
+// =========================================================
+var dashboardUrls = {
+  "Admin": "https://script.google.com/macros/s/AKfycbxmOFMb2hTBSmVztvqBwjld1ZctZozqg9OURXzWQ54Y9io1JC1XnTQISGzK9_a-H-M2aA/exec",
+  "Accountant": "https://script.google.com/macros/s/AKfycbxiQvkKvo-j0NaZ1mteo-Fv19KSG4UXqgA5pCDhrC0H-2R3zZvBIkSNacVbjKRSk9Ec/exec",
+  "Operator": "https://script.google.com/macros/s/AKfycbw5VXsKk49yIN3qi_hDkMCFpVp53LAtLXmuC8YRu_8pBWEUAiU4j44Ag9DxTriNlM89/exec"
+};
+
+function applyInstituteHeader(data) {
+  if (!data) return;
+  document.getElementById('s-name').innerText = data.name || "SCHOOL NAME";
+  if (data.logo) {
+    document.getElementById('s-logo').src = data.logo;
+    document.getElementById('appFavicon').href = data.logo;
+  }
+  document.getElementById('s-address').innerText = (data.address || "") + (data.phone ? " | Ph: " + data.phone : "");
+  document.getElementById('s-session').innerHTML = '<i class="fas fa-calendar-check me-1"></i> Session: ' + (data.currentSession || "N/A");
+}
+
+function resetMenuPermissionsAndState() {
+  document.getElementById('menuSearch').value = '';
+  document.querySelectorAll('.submenu-link').forEach(function(el) {
+    el.style.display = 'flex';
+    if (el.parentElement) el.parentElement.style.display = '';
+  });
+  document.querySelectorAll('.header-btn[id], .nav-link[id]').forEach(function(el) {
+    el.style.display = '';
+  });
+  ['menu_Students', 'menu_Exam', 'menu_Fee', 'menu_Acc', 'menu_Att', 'menu_HR', 'menu_Sch', 'menu_Pap', 'menu_DPR', 'menu_Trans', 'menu_Meet', 'menu_Par', 'menu_SMS', 'menu_Rem', 'menu_Misc', 'menu_Set'].forEach(function(menuId) {
+    var menu = document.getElementById(menuId);
+    if (menu) menu.style.display = '';
+  });
+  document.querySelectorAll('.submenu').forEach(s => s.style.maxHeight = null);
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('open', 'active'));
+}
+
+function applyUserPermissions(perms) {
+  resetMenuPermissionsAndState();
+  if (!perms) return;
+
+  for (var key in perms) {
+    if (perms[key] === false) {
+      document.querySelectorAll('[id="' + key + '"]').forEach(function(el) {
+        if (el.classList.contains('submenu-link')) {
+          el.parentElement.style.display = 'none';
+        } else {
+          el.style.display = 'none';
+        }
+      });
+    }
+  }
+
+  ['menu_Students', 'menu_Exam', 'menu_Fee', 'menu_Acc', 'menu_Att', 'menu_HR', 'menu_Sch', 'menu_Pap', 'menu_DPR', 'menu_Trans', 'menu_Meet', 'menu_Par', 'menu_SMS', 'menu_Rem', 'menu_Misc', 'menu_Set'].forEach(function(menuId) {
+    var menu = document.getElementById(menuId);
+    if (menu) {
+      var submenu = menu.querySelector('.submenu');
+      if (submenu) {
+        var visibleChildren = Array.from(submenu.children).filter(li => li.style.display !== 'none');
+        if (visibleChildren.length === 0) {
+          menu.style.display = 'none';
+        }
+      }
+    }
+  });
+}
+
+function enterMainApp(userData) {
+  user = userData;
+
+  document.getElementById('u-name').innerText = (user.name || "USER").toUpperCase();
+  document.getElementById('u-role').innerText = user.role || "";
+  document.getElementById('u-photo').src = user.photo || "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+  document.getElementById('u-name-pop').innerText = user.name || "User";
+  document.getElementById('u-email-pop').innerText = user.email || "";
+  document.getElementById('u-photo-lg').src = user.photo || "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+  if (user.institute) applyInstituteHeader(user.institute);
+  else fetchInstituteDirect();
+
+  applyUserPermissions(user.permissions);
+  clearFrameCache();
+
+  if (window.innerWidth <= 768) {
+    document.getElementById('mainSidebar').classList.add('collapsed');
+  } else {
+    document.getElementById('mainSidebar').classList.remove('collapsed');
+  }
+
+  document.getElementById('login-view').style.display = 'none';
+  document.body.classList.add('app-mode');
+  document.getElementById('app-view').style.display = 'flex';
+
+  if (!g_clockInterval) {
+    const tickClock = function() {
+      var now = new Date();
+      var dateStr = now.toLocaleDateString('en-GB').replace(/\//g, '-');
+      var timeStr = now.toLocaleTimeString();
+      document.getElementById('footer-date').innerText = dateStr;
+      document.getElementById('footer-time').innerText = timeStr;
+    };
+    tickClock();
+    g_clockInterval = setInterval(tickClock, 1000);
+  }
+
+  fetchHeaderStatsDirect();
+  showDashboard();
+}
+
+// =========================================================
+// ON-DEMAND FRAME CACHE (NO PRELOADING)
+// =========================================================
+var g_frameCache = {};
+var g_frameOrder = [];
+var MAX_CACHED_FRAMES = 25;
+var g_activeFrameUrl = "";
+var g_activeMeta = { mainCat: "", subCat: "", rawUrl: "" };
+var g_loaderSafetyTimer = null;
+
+function clearFrameCache() {
+  clearTimeout(g_loaderSafetyTimer);
+  Object.keys(g_frameCache).forEach(k => {
+    try { g_frameCache[k].remove(); } catch (e) {}
+  });
+  g_frameCache = {};
+  g_frameOrder = [];
+  g_activeFrameUrl = "";
+  g_activeMeta = { mainCat: "", subCat: "", rawUrl: "" };
+  var fc = document.getElementById('form-container');
+  if (fc) fc.innerHTML = '';
+  var br = document.getElementById('btnRefreshFrame');
+  if (br) br.style.display = 'none';
+}
+
+function buildFullFrameUrl(url) {
+  if (!url) return "";
+  if (url.indexOf("calendar.google.com") !== -1) return url;
+  var separator = url.indexOf('?') !== -1 ? '&' : '?';
+  return url + separator + "userEmail=" + encodeURIComponent(user ? user.email : "");
+}
+
+function touchFrameOrder(fullUrl) {
+  g_frameOrder = g_frameOrder.filter(u => u !== fullUrl);
+  g_frameOrder.push(fullUrl);
+  while (g_frameOrder.length > MAX_CACHED_FRAMES) {
+    var oldestUrl = g_frameOrder.shift();
+    if (oldestUrl && oldestUrl !== g_activeFrameUrl && g_frameCache[oldestUrl]) {
+      g_frameCache[oldestUrl].remove();
+      delete g_frameCache[oldestUrl];
+    }
+  }
+}
+
+function createCachedIframe(fullUrl) {
+  var container = document.getElementById('form-container');
+  var iframe = document.createElement('iframe');
+  iframe.className = 'cached-app-frame frame-active';
+  iframe.dataset.loaded = "false";
+
+  iframe.onload = function() {
+    iframe.dataset.loaded = "true";
+    if (g_activeFrameUrl === fullUrl) {
+      clearTimeout(g_loaderSafetyTimer);
+      hideLoader();
+    }
+  };
+
+  iframe.src = fullUrl;
+  container.appendChild(iframe);
+  g_frameCache[fullUrl] = iframe;
+  touchFrameOrder(fullUrl);
+  return iframe;
+}
+
+function loadFrame(url, mainCat, subCat, forceReload) {
+  var fullUrl = buildFullFrameUrl(url);
+  g_activeFrameUrl = fullUrl;
+  g_activeMeta = { mainCat: mainCat, subCat: subCat, rawUrl: url };
+
+  document.getElementById('breadcrumb').innerHTML = `<i class="fas fa-home bc-home"></i> <span class="bc-item">Home</span> <span class="bc-item">${mainCat}</span> <span class="bc-item">${subCat}</span>`;
+  document.getElementById('btnRefreshFrame').style.display = 'inline-block';
+
+  Object.keys(g_frameCache).forEach(k => {
+    g_frameCache[k].classList.remove('frame-active');
+    g_frameCache[k].classList.add('frame-hidden');
+  });
+
+  if (forceReload && g_frameCache[fullUrl]) {
+    g_frameCache[fullUrl].remove();
+    delete g_frameCache[fullUrl];
+  }
+
+  if (g_frameCache[fullUrl]) {
+    var cachedIframe = g_frameCache[fullUrl];
+    cachedIframe.classList.remove('frame-hidden');
+    cachedIframe.classList.add('frame-active');
+    touchFrameOrder(fullUrl);
+
+    if (cachedIframe.dataset.loaded === "true") {
+      clearTimeout(g_loaderSafetyTimer);
+      hideLoader();
+    } else {
+      showLoader("Loading");
+      clearTimeout(g_loaderSafetyTimer);
+      g_loaderSafetyTimer = setTimeout(hideLoader, 4500);
+    }
+  } else {
+    showLoader("Loading");
+    clearTimeout(g_loaderSafetyTimer);
+    g_loaderSafetyTimer = setTimeout(hideLoader, 4500);
+    createCachedIframe(fullUrl);
+  }
+
+  if (window.innerWidth <= 768) {
+    document.getElementById('mainSidebar').classList.add('collapsed');
+  }
+}
+
+function refreshActiveFrame() {
+  if (!g_activeMeta || !g_activeMeta.rawUrl) return;
+  loadFrame(g_activeMeta.rawUrl, g_activeMeta.mainCat, g_activeMeta.subCat, true);
+}
+
+function loadCalendar() {
+  loadFrame("https://calendar.google.com/calendar/embed?src=" + encodeURIComponent(user.email) + "&ctz=Asia%2FKarachi", "Home", "Calendar");
+}
+
+function showDashboard() {
+  var dashboardUrl = (user && dashboardUrls[user.role]) ? dashboardUrls[user.role] : "";
+  if (dashboardUrl) {
+    loadFrame(dashboardUrl, 'Home', 'Dashboard');
+  } else {
+    g_activeFrameUrl = "";
+    clearTimeout(g_loaderSafetyTimer);
+    hideLoader();
+    Object.keys(g_frameCache).forEach(k => {
+      g_frameCache[k].classList.remove('frame-active');
+      g_frameCache[k].classList.add('frame-hidden');
+    });
+    document.getElementById('btnRefreshFrame').style.display = 'none';
+    document.getElementById('breadcrumb').innerHTML = '<i class="fas fa-home bc-home"></i> <span class="bc-item">Home</span> <span class="bc-item">Dashboard</span>';
+    if (window.innerWidth <= 768) document.getElementById('mainSidebar').classList.add('collapsed');
+  }
+}
+
+// =========================================================
+// LIGHTWEIGHT DIRECT SUPABASE STATS & MODALS
+// =========================================================
+var g_searchSessions = [];
+var g_defaultSession = "";
+var g_studentSessionCache = {};
+var allStudentsData = [];
+var SEARCH_CACHE_KEY = 'ims_student_search_cache_v1';
+var SEARCH_CACHE_TTL_MS = 15 * 60 * 1000;
+
+async function fetchInstituteDirect() {
+  try {
+    const [resInst, resSess] = await Promise.all([
+      imsSupabase.from('Institute_Data').select('*').order('id', { ascending: true }).limit(1),
+      imsSupabase.from('Session_Sheet').select('session').order('id', { ascending: false }).limit(5)
+    ]);
+    let currentSession = "N/A";
+    if (resSess.data) {
+      for (let x of resSess.data) { if (x.session) { currentSession = x.session; break; } }
+    }
+    if (resInst.data && resInst.data.length > 0) {
+      const row = resInst.data[0];
+      g_instituteData = {
+        name: row.instituteName,
+        address: row.address,
+        phone: row.phone,
+        logo: resolveStorageImg(row.schoolLogo, IMS_BUCKET_INST),
+        currentSession: currentSession
+      };
+      applyInstituteHeader(g_instituteData);
+    }
+  } catch (e) {}
+}
+
+async function fetchHeaderStatsDirect() {
+  try {
+    const todayPK = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+    const pMsg = imsSupabase
+      .from('Teacher_Message')
+      .select('id', { count: 'exact', head: true })
+      .not('feedBack', 'is', null)
+      .neq('feedBack', '')
+      .or('seen.is.null,seen.eq.,seen.eq.No');
+
+    const pApp = imsSupabase
+      .from('Application_Sheet')
+      .select('id', { count: 'exact', head: true })
+      .like('date0', todayPK + '%');
+
+    const [resMsg, resApp] = await Promise.all([pMsg, pApp]);
+    updateBadge('badge-msg', resMsg.count || 0);
+    updateBadge('badge-app', resApp.count || 0);
+  } catch (e) {}
+
+  try {
+    google.script.run.withSuccessHandler(function(cnt) {
+      updateBadge('badge-task', cnt || 0);
+    }).getGoogleTaskCount();
+  } catch (e) {}
+}
+
+async function fetchStudentsBySessionDirect(sessionName) {
+  const rows = await fetchAllDirect(
+    'Student _Enrollment',
+    'studentID,studentName,fatherName,class,section,familyID,dateOfBirth,gender,photo',
+    q => q.eq('session', sessionName),
+    'studentID'
+  );
+  return (rows || []).map(row => {
+    let dob = row.dateOfBirth || "";
+    if (dob && /^\d{4}-\d{2}-\d{2}/.test(String(dob))) {
+      let p = String(dob).substring(0, 10).split('-');
+      dob = `${p[2]}-${p[1]}-${p[0]}`;
+    }
+    return {
+      photo: resolveStorageImg(row.photo, IMS_BUCKET_STUDENT),
+      id: row.studentID,
+      name: row.studentName || "",
+      father: row.fatherName || "",
+      classSec: (row.class || '') + ' - ' + (row.section || ''),
+      familyId: row.familyID || "",
+      dob: dob,
+      gender: row.gender || ""
+    };
+  });
+}
+
+function saveSearchCacheToStorage() {
+  try {
+    localStorage.setItem(SEARCH_CACHE_KEY, JSON.stringify({
+      ts: Date.now(),
+      sessions: g_searchSessions,
+      defaultSession: g_defaultSession,
+      sessionData: g_studentSessionCache
+    }));
+  } catch (e) {}
+}
+
+function loadSearchCacheFromStorage() {
+  try {
+    const raw = localStorage.getItem(SEARCH_CACHE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || (Date.now() - (parsed.ts || 0)) > SEARCH_CACHE_TTL_MS) return false;
+    if (Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
+      g_searchSessions = parsed.sessions;
+      g_defaultSession = parsed.defaultSession || parsed.sessions[parsed.sessions.length - 1];
+      g_studentSessionCache = parsed.sessionData || {};
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function loadSearchDataFromSupabase() {
+  const { data: sessRows } = await imsSupabase.from('Session_Sheet').select('session').order('id', { ascending: true });
+  const sessions = (sessRows || []).map(r => r.session).filter(Boolean);
+  if (sessions.length > 0) {
+    g_searchSessions = sessions;
+    g_defaultSession = sessions[sessions.length - 1];
+    g_studentSessionCache[g_defaultSession] = await fetchStudentsBySessionDirect(g_defaultSession);
+    saveSearchCacheToStorage();
+  }
+}
+
+function updateBadge(id, count) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.innerText = count;
+  el.style.display = count > 0 ? 'inline-block' : 'none';
+}
+
+async function openMessagePopup() {
+  showLoader("Loading");
+  try {
+    const { data: filtered, error } = await imsSupabase
+      .from('Teacher_Message')
+      .select('*')
+      .not('feedBack', 'is', null)
+      .neq('feedBack', '')
+      .or('seen.is.null,seen.eq.,seen.eq.No')
+      .order('id', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    hideLoader();
+
+    const tbody = document.getElementById('msgTableBody');
+    if (!filtered || filtered.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='6' class='text-center p-3 text-muted fw-bold'>No new replies found.</td></tr>";
+    } else {
+      tbody.innerHTML = filtered.map((row, index) => {
+        let dateVal = row.date0 || "";
+        if (dateVal && /^\d{4}-\d{2}-\d{2}/.test(String(dateVal))) {
+          let p = String(dateVal).substring(0, 10).split('-');
+          dateVal = `${p[2]}-${p[1]}-${p[0]}`;
+        }
+        return `<tr>
+          <td class="fw-bold">${index + 1}</td>
+          <td class="fw-bold">${row.studentID || ''}</td>
+          <td class="fw-bold text-success">${row.studentName || ''}</td>
+          <td>${row.teacherName || ''}</td>
+          <td>${dateVal}</td>
+          <td><button class="btn btn-sm btn-success fw-bold" onclick="viewReply('${encodeURIComponent(row.message || '')}', '${encodeURIComponent(row.feedBack || '')}', '${encodeURIComponent(row.teacherName || '')}')">View Reply</button></td>
+        </tr>`;
+      }).join('');
+    }
+    new bootstrap.Modal(document.getElementById('msgModal')).show();
+  } catch (err) {
+    hideLoader();
+    Swal.fire('Error', err.message || 'Failed to load messages', 'error');
+  }
+}
+
+function viewReply(msg, reply, teacher) {
+  document.getElementById('detail-msg').innerText = decodeURIComponent(msg);
+  document.getElementById('detail-reply').innerText = decodeURIComponent(reply);
+  document.getElementById('detail-teacher-name').innerText = decodeURIComponent(teacher);
+
+  bootstrap.Modal.getInstance(document.getElementById('msgModal')).hide();
+  new bootstrap.Modal(document.getElementById('replyModal')).show();
+}
+
+function backToList() {
+  bootstrap.Modal.getInstance(document.getElementById('replyModal')).hide();
+  new bootstrap.Modal(document.getElementById('msgModal')).show();
+}
+
+function toggleSidebar() {
+  document.getElementById('mainSidebar').classList.toggle('collapsed');
+  if (document.getElementById('mainSidebar').classList.contains('collapsed')) {
+    document.querySelectorAll('.submenu').forEach(s => s.style.maxHeight = null);
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('open', 'active'));
+  }
+}
+
+function toggleSubmenu(element) {
+  if (document.getElementById('mainSidebar').classList.contains('collapsed')) return;
+  var allMenus = document.querySelectorAll('.nav-link.active');
+  allMenus.forEach(menu => { if (menu !== element) { menu.classList.remove('active', 'open'); menu.nextElementSibling.style.maxHeight = null; } });
+  element.classList.toggle('open'); element.classList.toggle('active');
+  var submenu = element.nextElementSibling;
+  submenu.style.maxHeight = submenu.style.maxHeight ? null : submenu.scrollHeight + "px";
+}
+
+function filterMenu() {
+  var input = document.getElementById("menuSearch").value.toLowerCase();
+  document.querySelectorAll('.submenu-link').forEach(link => {
+    var text = link.innerText.toLowerCase();
+    var parent = link.closest('.nav-item');
+    var submenu = parent.querySelector('.submenu');
+    if (text.includes(input)) {
+      link.style.display = "flex";
+      if (input.length > 0 && !document.getElementById('mainSidebar').classList.contains('collapsed')) {
+        submenu.style.maxHeight = submenu.scrollHeight + "px";
+        parent.querySelector('.nav-link').classList.add('open', 'active');
+      }
+    } else { link.style.display = "none"; }
+  });
+}
+
+function toggleUserMenu() {
+  document.getElementById('userDropdown').classList.toggle('active');
+  document.getElementById('themeDropdown').classList.remove('active');
+}
+
+async function logoutDirect() {
+  if (!user || !user.email) return;
+  try {
+    const now = new Date();
+    const timeStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
+    const p1 = imsSupabase.from('Users_Sheet').update({ logDetails: 'Log Out' }).ilike('email', user.email);
+    const p2 = (async () => {
+      const { data: rows } = await imsSupabase.from('login_History_Sheet').select('*').ilike('email', user.email).order('id', { ascending: false }).limit(1);
+      if (rows && rows.length > 0 && (!rows[0].logOutTime || rows[0].logOutTime === "")) {
+        let record = rows[0];
+        let totalStr = "Updated";
+        try {
+          if (record.loginDate && record.loginTime) {
+            let loginDt = new Date(record.loginDate + " " + record.loginTime);
+            if (!isNaN(loginDt.getTime())) {
+              let diffSec = Math.max(0, Math.floor((now.getTime() - loginDt.getTime()) / 1000));
+              let hrs = Math.floor(diffSec / 3600);
+              let mins = Math.floor((diffSec % 3600) / 60);
+              totalStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+            }
+          }
+        } catch (te) {}
+        await imsSupabase.from('login_History_Sheet').update({ logOutTime: timeStr, totalTime: totalStr }).eq('id', record.id);
+      }
+    })();
+    await Promise.all([p1, p2]);
+  } catch (e) {}
+}
+
+async function logout() {
+  showLoader("Logging Out");
+  await logoutDirect();
+
+  // Zero-fetch instant logout back to login view
+  document.getElementById('userDropdown').classList.remove('active');
+  document.getElementById('themeDropdown').classList.remove('active');
+  clearFrameCache();
+  user = null;
+
+  document.getElementById('password').value = '';
+  var passEl = document.getElementById('password');
+  var eyeEl = document.getElementById('eyeIcon');
+  if (!passEl.classList.contains('fake-password-mask')) {
+    passEl.classList.add('fake-password-mask');
+    eyeEl.classList.remove('fa-eye-slash');
+    eyeEl.classList.add('fa-eye');
+  }
+  updateUserAvatarPreview();
+
+  document.getElementById('app-view').style.display = 'none';
+  document.body.classList.remove('app-mode');
+  document.getElementById('login-view').style.display = 'block';
+  hideLoader();
+}
+
+function closeAbout() { var m = bootstrap.Modal.getInstance(document.getElementById('aboutModal')); if (m) m.hide(); }
+function openAbout() { new bootstrap.Modal(document.getElementById('aboutModal')).show(); }
+
+window.onclick = function(event) {
+  if (!event.target.closest('.user-profile') && !event.target.closest('.user-dropdown')) {
+    var ud = document.getElementById('userDropdown');
+    if (ud) ud.classList.remove('active');
+  }
+  if (!event.target.closest('[onclick="toggleThemeMenu()"]') && !event.target.closest('.theme-dropdown')) {
+    var td = document.getElementById('themeDropdown');
+    if (td) td.classList.remove('active');
+  }
+};
+
+async function changePass() {
+  const { value: formValues } = await Swal.fire({
+    title: 'Change Password', html: '<input id="swal-old" class="swal2-input" placeholder="Old Password" type="password"><input id="swal-new" class="swal2-input" placeholder="New Password" type="password">', focusConfirm: false, showCancelButton: true, confirmButtonColor: '#047857', preConfirm: () => [document.getElementById('swal-old').value, document.getElementById('swal-new').value]
+  });
+  if (formValues) {
+    if (!formValues[0] || !formValues[1]) return Swal.fire('Error', 'Fill all fields', 'error');
+    showLoader("Updating");
+    try {
+      const { data: rows, error } = await imsSupabase
+        .from('Users_Sheet')
+        .select('id')
+        .ilike('email', user.email)
+        .eq('password', formValues[0])
+        .limit(1);
+      if (error) throw error;
+      if (!rows || rows.length === 0) {
+        hideLoader();
+        return Swal.fire('Error', 'Incorrect Password.', 'error');
+      }
+      const { error: uErr } = await imsSupabase.from('Users_Sheet').update({ password: formValues[1] }).eq('id', rows[0].id);
+      if (uErr) throw uErr;
+
+      hideLoader();
+      await Swal.fire({ title: 'Success', text: 'Password Changed!', icon: 'success', confirmButtonColor: '#047857' });
+      await logout();
+    } catch (err) {
+      hideLoader();
+      Swal.fire('Error', err.message || 'Update failed', 'error');
+    }
+  }
+}
+
+// =========================================================
+// LAZY + CACHED SEARCH STUDENT & PROFILE
+// =========================================================
+async function openSearchStudentModal() {
+  new bootstrap.Modal(document.getElementById('studentSearchModal')).show();
+  const sel = document.getElementById('searchSession');
+
+  if (g_searchSessions.length === 0) {
+    loadSearchCacheFromStorage();
+  }
+
+  if (g_searchSessions.length > 0) {
+    populateSearchSessionSelect(g_searchSessions, g_defaultSession);
+    if (g_defaultSession && g_studentSessionCache[g_defaultSession]) {
+      allStudentsData = g_studentSessionCache[g_defaultSession];
+      filterStudents();
+      return;
+    }
+  }
+
+  sel.innerHTML = '<option value="">Loading...</option>';
+  document.getElementById('searchTableBody').innerHTML = '<tr><td colspan="9" class="text-center"><div class="spinner-border text-success spinner-border-sm"></div> Loading data...</td></tr>';
+
+  try {
+    await loadSearchDataFromSupabase();
+    if (g_searchSessions.length > 0) {
+      populateSearchSessionSelect(g_searchSessions, g_defaultSession);
+      allStudentsData = g_studentSessionCache[g_defaultSession] || [];
+      filterStudents();
+    } else {
+      sel.innerHTML = '<option value="">No Sessions Found</option>';
+      document.getElementById('searchTableBody').innerHTML = '<tr><td colspan="9" class="text-center text-muted">No sessions found.</td></tr>';
+    }
+  } catch (err) {
+    document.getElementById('searchTableBody').innerHTML = '<tr><td colspan="9" class="text-center text-danger">Error loading data.</td></tr>';
+  }
+}
+
+async function refreshStudentSearchCache() {
+  const sessionVal = document.getElementById('searchSession').value || g_defaultSession;
+  if (!sessionVal) return;
+  document.getElementById('searchTableBody').innerHTML = '<tr><td colspan="9" class="text-center"><div class="spinner-border text-success spinner-border-sm"></div> Refreshing...</td></tr>';
+  try {
+    g_studentSessionCache[sessionVal] = await fetchStudentsBySessionDirect(sessionVal);
+    saveSearchCacheToStorage();
+    allStudentsData = g_studentSessionCache[sessionVal];
+    filterStudents();
+  } catch (err) {
+    document.getElementById('searchTableBody').innerHTML = '<tr><td colspan="9" class="text-center text-danger">Failed to refresh.</td></tr>';
+  }
+}
+
+function populateSearchSessionSelect(sessions, selectedVal) {
+  const sel = document.getElementById('searchSession');
+  sel.innerHTML = '';
+  sessions.forEach(s => {
+    let opt = document.createElement('option');
+    opt.value = s;
+    opt.text = s;
+    sel.appendChild(opt);
+  });
+  if (selectedVal) sel.value = selectedVal;
+}
+
+async function onSessionChange() {
+  const sessionVal = document.getElementById('searchSession').value;
+  if (!sessionVal) return;
+
+  if (g_studentSessionCache[sessionVal]) {
+    allStudentsData = g_studentSessionCache[sessionVal];
+    filterStudents();
+    return;
+  }
+
+  const tbody = document.getElementById('searchTableBody');
+  tbody.innerHTML = '<tr><td colspan="9" class="text-center"><div class="spinner-border text-success spinner-border-sm"></div> Loading data...</td></tr>';
+
+  try {
+    const data = await fetchStudentsBySessionDirect(sessionVal);
+    g_studentSessionCache[sessionVal] = data;
+    saveSearchCacheToStorage();
+    allStudentsData = data;
+    filterStudents();
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger">Failed to load students.</td></tr>';
+  }
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('searchTableBody');
+  const infoEl = document.getElementById('searchResultInfo');
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4 fw-bold">No students found.</td></tr>';
+    infoEl.innerText = '0 students found';
+    return;
+  }
+
+  const MAX_RENDER = 100;
+  const sliceData = data.slice(0, MAX_RENDER);
+  infoEl.innerText = data.length > MAX_RENDER
+    ? `Showing ${MAX_RENDER} of ${data.length} students (Type in boxes above to narrow instantly)`
+    : `Showing ${data.length} student(s)`;
+
+  const rowsHtml = sliceData.map(std => {
+    let photoHtml = std.photo
+      ? `<img src="${std.photo}" class="search-thumb" loading="lazy" onerror="this.outerHTML='<div style=\\'width:38px;height:38px;background:#e0f2f1;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;\\'><i class=\\'fas fa-user text-success\\'></i></div>'">`
+      : `<div style="width:38px;height:38px;background:#e0f2f1;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;"><i class="fas fa-user text-success"></i></div>`;
+
+    return `<tr>
+      <td class="text-center">${photoHtml}</td>
+      <td class="fw-bold">${std.id}</td>
+      <td class="fw-bold text-success">${std.name}</td>
+      <td>${std.father}</td>
+      <td>${std.classSec}</td>
+      <td>${std.familyId}</td>
+      <td>${std.dob}</td>
+      <td>${std.gender}</td>
+      <td class="text-center">
+        <button class="btn btn-sm btn-info text-white fw-bold" onclick="seeProfile('${std.id}')"><i class="fas fa-user me-1"></i> See Profile</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  tbody.innerHTML = rowsHtml;
+}
+
+function clearOtherInputs(activeId) {
+  const ids = ['searchName', 'searchFather', 'searchIdInput', 'searchFamily'];
+  ids.forEach(id => {
+    if (id !== activeId) document.getElementById(id).value = '';
+  });
+  filterStudents();
+}
+
+function filterStudents() {
+  const nameVal = (document.getElementById('searchName').value || '').toLowerCase().trim();
+  const fatherVal = (document.getElementById('searchFather').value || '').toLowerCase().trim();
+  const idVal = (document.getElementById('searchIdInput').value || '').trim();
+  const famVal = (document.getElementById('searchFamily').value || '').toLowerCase().trim();
+
+  if (!nameVal && !fatherVal && !idVal && !famVal) {
+    renderTable(allStudentsData);
+    return;
+  }
+
+  const filtered = allStudentsData.filter(item => {
+    if (nameVal !== "" && !String(item.name || '').toLowerCase().includes(nameVal)) return false;
+    if (fatherVal !== "" && !String(item.father || '').toLowerCase().includes(fatherVal)) return false;
+    if (idVal !== "" && String(item.id || '') !== idVal) return false;
+    if (famVal !== "" && !String(item.familyId || '').toLowerCase().includes(famVal)) return false;
+    return true;
+  });
+
+  renderTable(filtered);
+}
+
+async function seeProfile(id) {
+  showLoader("Loading");
+  try {
+    const stdIdNum = Number(id);
+    const [resFiles, resStd, resGrd, resSlc] = await Promise.all([
+      imsSupabase.from('File_Name').select('S_no, File_Name'),
+      imsSupabase.from('Student _Enrollment').select('*').eq('studentID', stdIdNum).order('session', { ascending: false }).limit(1),
+      imsSupabase.from('Guardian_Details').select('*').eq('studentID', stdIdNum).order('id', { ascending: false }).limit(1),
+      imsSupabase.from('SLC_Record').select('*').eq('student_id', stdIdNum).order('id', { ascending: false }).limit(1)
+    ]);
+
+    hideLoader();
+
+    let slcFiles = [];
+    if (resFiles.data) {
+      resFiles.data.forEach(f => {
+        if (f.S_no || f.File_Name) slcFiles.push({ sno: f.S_no, name: f.File_Name });
+      });
+    }
+
+    let std = {};
+    if (resStd.data && resStd.data.length > 0) {
+      let row = resStd.data[0];
+      let dobStr = row.dateOfBirth || "";
+      if (dobStr && /^\d{4}-\d{2}-\d{2}/.test(String(dobStr))) {
+        let p = String(dobStr).substring(0, 10).split('-');
+        dobStr = `${p[2]}-${p[1]}-${p[0]}`;
+      }
+      std = {
+        id: row.studentID, name: row.studentName, father: row.fatherName,
+        classSec: (row.class || '') + ' - ' + (row.section || ''),
+        status: row.status, dob: dobStr, awr: row.awrNo, formB: row.formBNo,
+        fatherCNIC: row.fatherCNIC, photo: resolveStorageImg(row.photo, IMS_BUCKET_STUDENT)
+      };
+    }
+
+    let g = (resGrd.data && resGrd.data.length > 0) ? resGrd.data[0] : {};
+    let slc = (resSlc.data && resSlc.data.length > 0) ? resSlc.data[0] : {};
+
+    document.getElementById('prof_photo').src = std.photo || 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+    document.getElementById('prof_id').innerText = std.id || '';
+    document.getElementById('prof_name').innerText = std.name || '';
+    document.getElementById('prof_father').innerText = std.father || '';
+    document.getElementById('prof_class').innerText = std.classSec || '';
+    document.getElementById('prof_dob').innerText = std.dob || '';
+    document.getElementById('prof_awr').innerText = std.awr || '';
+    document.getElementById('prof_formB').innerText = std.formB || '';
+    document.getElementById('prof_fatherCNIC').innerText = std.fatherCNIC || '';
+    document.getElementById('prof_status').innerText = std.status || '';
+
+    document.getElementById('prof_studentId').value = std.id || '';
+    document.getElementById('prof_awrNo').value = std.awr || '';
+
+    document.getElementById('prof_gName').innerText = g.guardianName || '';
+    document.getElementById('prof_gCnic').innerText = g.cnic || '';
+    document.getElementById('prof_gContact').innerText = g.contactNo || '';
+    document.getElementById('prof_gWa').innerText = g.whatsAppNo || '';
+    document.getElementById('prof_gCurrAdd').innerText = g.currentAddres || '';
+    document.getElementById('prof_gPermAdd').innerText = g.permanentAddress || '';
+
+    let slcSel = document.getElementById('prof_slcFile');
+    slcSel.innerHTML = '<option value="">Select File</option>';
+    slcFiles.forEach(f => slcSel.add(new Option(f.name, f.name)));
+    slcSel.value = slc.file_name || '';
+    document.getElementById('prof_slcSerial').value = slc.file_S_No || slc.s_no || '';
+    document.getElementById('prof_slcRemarks').value = slc.remarks || '';
+
+    new bootstrap.Modal(document.getElementById('profileModal')).show();
+  } catch (err) {
+    hideLoader();
+    Swal.fire('Error', err.message || 'Failed to load profile', 'error');
+  }
+}
+
+async function saveProfileSLC() {
+  let id = document.getElementById('prof_studentId').value;
+  let awr = document.getElementById('prof_awrNo').value;
+  let file = document.getElementById('prof_slcFile').value;
+  let serial = document.getElementById('prof_slcSerial').value;
+  let remarks = document.getElementById('prof_slcRemarks').value;
+
+  showLoader("Saving");
+  try {
+    const stdIdNum = Number(id);
+    const { data: existing, error: eErr } = await imsSupabase
+      .from('SLC_Record')
+      .select('id')
+      .eq('student_id', stdIdNum);
+    if (eErr) throw eErr;
+
+    const slcData = {
+      student_id: stdIdNum,
+      file_name: file,
+      awr_no: awr,
+      remarks: remarks,
+      file_S_No: serial ? Number(serial) : null
+    };
+
+    if (existing && existing.length > 0) {
+      const { error: uErr } = await imsSupabase.from('SLC_Record').update(slcData).eq('student_id', stdIdNum);
+      if (uErr) throw uErr;
+    } else {
+      const { data: maxRows } = await imsSupabase.from('SLC_Record').select('s_no').order('s_no', { ascending: false }).limit(1);
+      let maxSno = (maxRows && maxRows.length > 0 && !isNaN(parseInt(maxRows[0].s_no, 10))) ? parseInt(maxRows[0].s_no, 10) : 0;
+      slcData.id = Date.now();
+      slcData.s_no = maxSno + 1;
+      const { error: iErr } = await imsSupabase.from('SLC_Record').insert(slcData);
+      if (iErr) throw iErr;
+    }
+
+    hideLoader();
+    Swal.fire({ title: 'Saved Successfully!', icon: 'success', position: 'center', confirmButtonColor: '#047857' });
+  } catch (err) {
+    hideLoader();
+    Swal.fire('Error', err.message || 'Save failed', 'error');
+  }
+}
+</script>
+
+<script>
+(function() {
+  var childThemeFrames = new Set();
+
+  function getCurrentThemeName() {
+    return localStorage.getItem('appTheme') || 'default';
+  }
+
+  function broadcastTheme(themeName) {
+    childThemeFrames.forEach(function(win) {
+      try {
+        if (!win || win.closed) {
+          childThemeFrames.delete(win);
+        } else {
+          win.postMessage({ type: 'APP_THEME_CHANGE', theme: themeName }, '*');
+        }
+      } catch (e) {}
+    });
+  }
+
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'REQUEST_APP_THEME' && e.source) {
+      childThemeFrames.add(e.source);
+      try {
+        e.source.postMessage({ type: 'APP_THEME_CHANGE', theme: getCurrentThemeName() }, '*');
+      } catch (err) {}
+    }
+  });
+
+  var origChangeTheme = window.changeTheme;
+  if (typeof origChangeTheme === 'function') {
+    window.changeTheme = function(themeName) {
+      origChangeTheme.apply(this, arguments);
+      broadcastTheme(themeName);
+    };
+  }
+})();
+</script>
+</body>
+</html>
